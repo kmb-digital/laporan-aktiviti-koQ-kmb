@@ -259,15 +259,14 @@
   <style>
     footer { text-align: center; padding: 44px 16px 46px; color: var(--muted); font-size: 13.5px; }
     footer img { width: 42px; display: block; margin: 0 auto 8px; }
-    footer strong { display: block; color: var(--navy); font-size: 14.5px; }
+    footer p { margin: 0; line-height: 1.6; }
+    footer strong { color: var(--navy); }
   </style>
   <footer>
     <img src="https://kmb-digital.github.io/assets/logo-kmb-256.png"
          onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/kmb-digital/assets/main/logo-kmb-256.png'"
          alt="Logo Kolej MARA Banting">
-    Developed by
-    <strong>Digitalization in Teaching &amp; Learning Unit</strong>
-    for KMB Ko-Q Unit
+    <p>Dibangunkan oleh <strong>Unit Digitalisasi dalam PdP KMB</strong><br>untuk <strong>Unit KoQ KMB</strong></p>
   </footer>
 
   <!-- ===== Panel butiran ===== -->
@@ -341,7 +340,8 @@
     .fcard header .num.done { background: #2f7a4f; color: #fff; }
     .fcard h3 { margin: 0; font: 700 19px/1.25 var(--serif); color: var(--navy); }
     .fcard .fsec-help { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
-    .fcredit { text-align: center; font-size: 12.5px; color: var(--muted); padding: 4px 0 2px; }
+    .fcredit { text-align: center; font-size: 13px; color: var(--muted); padding: 6px 0 2px; line-height: 1.6; }
+    .fcredit img { width: 40px; display: block; margin: 0 auto 6px; }
     .fcredit strong { color: var(--navy); }
     .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
     .q { grid-column: 1 / -1; margin-top: 16px; }
@@ -905,7 +905,7 @@
         }
       });
       endGrid(); if (inCard) html += '</section>';
-      html += `<div class="fcredit">Developed by <strong>Digitalization in Teaching &amp; Learning Unit</strong> for KMB Ko-Q Unit</div>`;
+      html += `<div class="fcredit"><img src="https://kmb-digital.github.io/assets/logo-kmb-256.png" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/kmb-digital/assets/main/logo-kmb-256.png'" alt="Logo Kolej MARA Banting">Dibangunkan oleh <strong>Unit Digitalisasi dalam PdP KMB</strong><br>untuk <strong>Unit KoQ KMB</strong></div>`;
       $('fBody').innerHTML = html;
       $('fProg').hidden = false; progress();
       photos = []; drawThumbs();

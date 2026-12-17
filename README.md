@@ -9,4 +9,4 @@ Rekod penyertaan dan pencapaian pelajar Kolej MARA Banting dalam program dan per
 Selagi `API_URL` belum diisi, halaman dibuka dalam mod demo dengan data contoh.
 
 ---
-Developed by **Digitalization in Teaching & Learning Unit**
+Dibangunkan oleh **Unit Digitalisasi dalam PdP KMB** untuk **Unit KoQ KMB**
