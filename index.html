@@ -83,10 +83,10 @@
           <h1>Laporan Aktiviti Pelajar</h1>
           <p>Penyertaan dan pencapaian pelajar Kolej MARA Banting</p>
         </div>
-        <a class="send" id="btnSend" href="#" target="_blank" rel="noopener" hidden>
+        <button class="send" id="btnSend" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           Hantar laporan
-        </a>
+        </button>
       </div>
       <nav class="years" id="years" role="tablist" aria-label="Pilih tahun"></nav>
       <div class="figs" id="figs">
@@ -318,6 +318,92 @@
     <article class="panel" id="panel"></article>
   </div>
 
+  <!-- ===== Borang hantar laporan ===== -->
+  <style>
+    .fpanel { max-width: 760px; }
+    .fhead { background: var(--navy); color: #fff; padding: 26px 28px 22px; }
+    .fhead h2 { margin: 0; font: 700 26px/1.2 var(--serif); }
+    .fhead p { margin: 6px 0 0; color: #b9c6d6; font-size: 14px; }
+    .fbody { padding: 8px 28px 30px; }
+    .fsec { font: 700 19px/1.3 var(--serif); color: var(--navy); margin: 28px 0 4px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .fsec:first-child { border-top: 0; padding-top: 6px; }
+    .fsec + .fsec-help { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
+    .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+    .q { grid-column: 1 / -1; margin-top: 16px; }
+    .q.half { grid-column: auto; }
+    .q > label, .q > .ql { display: block; font-weight: 600; font-size: 14.5px; margin-bottom: 6px; }
+    .q .req { color: var(--terracotta); margin-left: 3px; }
+    .q .qh { font-size: 13px; color: var(--muted); margin: -2px 0 8px; white-space: pre-line; }
+    .q input[type=text], .q input[type=email], .q input[type=date], .q input[type=time], .q input[type=datetime-local], .q textarea {
+      width: 100%; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 11px 13px; font-size: 16px; min-height: 46px; }
+    .q textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
+    .q input:focus, .q textarea:focus { outline: none; border-color: var(--navy-2); box-shadow: 0 0 0 3px rgba(31,58,92,.14); }
+    .q.bad input, .q.bad textarea, .q.bad .opts, .q.bad .drop { border-color: var(--terracotta); box-shadow: 0 0 0 3px rgba(169,80,43,.14); border-radius: 10px; }
+    .q .err { color: var(--terracotta); font-size: 13px; margin-top: 6px; display: none; }
+    .q.bad .err { display: block; }
+
+    .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .opt { position: relative; }
+    .opt input { position: absolute; opacity: 0; pointer-events: none; }
+    .opt span { display: inline-block; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 9px 16px;
+      cursor: pointer; font-size: 14.5px; min-height: 42px; }
+    .opt input:checked + span { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .opt input:focus-visible + span { outline: 3px solid var(--amber); outline-offset: 2px; }
+    .other-in { margin-top: 10px; }
+
+    .opts.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px; }
+    .opts.cards .opt span { display: block; border-radius: 12px; padding: 13px 15px; height: 100%; }
+    .opts.cards b { display: block; font: 700 15.5px/1.3 var(--serif); color: var(--navy); margin-bottom: 4px; }
+    .opts.cards small { display: block; font-size: 13px; color: var(--muted); line-height: 1.45; }
+    .opts.cards .opt input:checked + span { background: #eaf0f7; border-color: var(--navy-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--navy-2); }
+
+    .drop { border: 2px dashed var(--line); border-radius: 12px; padding: 16px; background: #fff; }
+    .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+    .thumbs figure { margin: 0; position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: #eee; }
+    .thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumbs figure button { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 50%; border: 0;
+      background: rgba(15,24,36,.8); color: #fff; cursor: pointer; font-size: 16px; line-height: 1; }
+    .addimg { aspect-ratio: 1; border-radius: 10px; border: 1px solid var(--line); background: var(--cream); display: grid;
+      place-items: center; text-align: center; cursor: pointer; color: var(--navy-2); font-size: 13px; font-weight: 600; padding: 6px; }
+    .addimg svg { width: 26px; height: 26px; display: block; margin: 0 auto 4px; }
+    .fileline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; }
+    .fbtn { border: 1px solid var(--navy-2); color: var(--navy-2); background: #fff; border-radius: 999px; padding: 9px 16px; font-weight: 600; cursor: pointer; min-height: 42px; }
+
+    .factions { position: sticky; bottom: 0; background: var(--paper); border-top: 1px solid var(--line); padding: 14px 28px;
+      display: flex; gap: 10px; justify-content: flex-end; align-items: center; }
+    .factions .msg { margin-right: auto; font-size: 14px; font-weight: 600; }
+    .factions .msg.err { color: var(--terracotta); } .factions .msg.ok { color: #2f7a4f; }
+    .bplain { background: #ece5d6; border: 0; border-radius: 999px; padding: 11px 20px; font-weight: 600; cursor: pointer; min-height: 44px; }
+    .bnavy { background: var(--navy); color: #fff; border: 0; border-radius: 999px; padding: 11px 22px; font-weight: 600; cursor: pointer; min-height: 44px; }
+    .bnavy:disabled { opacity: .6; cursor: progress; }
+    .toast { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; background: var(--navy); color: #fff; padding: 12px 22px;
+      border-radius: 999px; font-weight: 600; z-index: 60; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+    @media (max-width: 640px) {
+      .fhead, .fbody { padding-left: 18px; padding-right: 18px; }
+      .factions { padding: 12px 18px; }
+      .fgrid { grid-template-columns: 1fr; }
+      .q.half { grid-column: 1 / -1; }
+    }
+  </style>
+  <div class="ov" id="fov" role="dialog" aria-modal="true" aria-labelledby="fTitle" hidden>
+    <article class="panel fpanel">
+      <button class="x" id="fClose" aria-label="Tutup borang">&times;</button>
+      <div class="fhead">
+        <h2 id="fTitle">Hantar laporan aktiviti</h2>
+        <p>Satu laporan untuk setiap program. Ruangan bertanda <span style="color:#f0c36d">*</span> wajib diisi.</p>
+      </div>
+      <form id="rForm" novalidate>
+        <div class="fbody" id="fBody"><div class="state"><div class="spin"></div>Sedang memuatkan borang…</div></div>
+        <div class="factions">
+          <span class="msg" id="fMsg" role="status"></span>
+          <button type="button" class="bplain" id="fCancel">Batal</button>
+          <button type="submit" class="bnavy" id="fSubmit">Hantar laporan</button>
+        </div>
+      </form>
+    </article>
+  </div>
+  <div class="toast" id="toast" hidden></div>
+
   <script>
   {
     /* ====== TETAPAN ====== */
@@ -375,7 +461,6 @@
           const j = await res.json();
           if (!j.success) throw new Error(j.message || 'Gagal memuatkan rekod.');
           all = j.data || [];
-          if (j.formUrl) { $('btnSend').href = j.formUrl; $('btnSend').hidden = false; }
         }
         const ys = years();
         const now = String(new Date().getFullYear());
@@ -623,6 +708,249 @@
       $('ov').hidden = true;
       document.body.style.overflow = '';
       lastFocus?.focus?.();
+    }
+
+
+    /* ---------- Borang hantar laporan ---------- */
+    const KATEGORI_INFO = [
+      [/akademik/i, 'Program melibatkan unsur akademik seperti lawatan akademik, penyertaan pertandingan pidato, bual bicara tokoh akademik dan seminar.'],
+      [/keusahawanan|usahawan/i, 'Program melibatkan unsur keusahawanan seperti penyertaan pertandingan usahawan, minggu keusahawanan dan seminar usahawan.'],
+      [/kerohanian/i, 'Program melibatkan unsur kerohanian seperti ceramah agama, seminar tokoh Islam dan sambutan peristiwa agama.'],
+      [/khidmat|masyarakat/i, 'Program melibatkan unsur khidmat masyarakat seperti program CSR di rumah anak-anak yatim, sumbangan bantuan kepada masyarakat setempat dan gotong-royong.'],
+      [/sukan|budaya|kokurikulum|ko-kurikulum/i, 'Program melibatkan unsur sukan, kebudayaan dan kokurikulum seperti pertandingan bola sepak, bengkel bermain alat muzik dan minggu aktiviti.'],
+      [/bpt/i, 'Program anjuran Bahagian Pendidikan Tinggi (BPT) MARA.']
+    ];
+    const katInfo = v => (KATEGORI_INFO.find(([re]) => re.test(v)) || [])[1] || '';
+    const SECTIONS = [
+      [/^nama program/i, 'Maklumat program'],
+      [/^perasmi/i, 'Perasmian dan penganjuran'],
+      [/^bilangan peserta/i, 'Peserta'],
+      [/^objektif 1/i, 'Objektif dan impak'],
+      [/^peringkat/i, 'Penyertaan dan pencapaian'],
+      [/^huraian/i, 'Huraian dan perbelanjaan'],
+      [/^gambar/i, 'Gambar aktiviti']
+    ];
+    let schema = null;
+    let photos = [];          // { file, url, data, mime, name }
+    const otherFiles = {};    // title -> { name, mime, data }
+    const MAX_PHOTO = 1600;
+
+    async function getSchema() {
+      if (schema) return schema;
+      if (DEMO) { schema = demoSchema(); return schema; }
+      const res = await fetch(API_URL + '?action=schema');
+      const j = await res.json();
+      if (!j.success) throw new Error(j.message || 'Borang tidak dapat dimuatkan.');
+      schema = j; return schema;
+    }
+
+    async function openForm() {
+      lastFocus = document.activeElement;
+      $('fov').hidden = false; document.body.style.overflow = 'hidden'; $('fov').scrollTop = 0;
+      $('fMsg').textContent = ''; $('fMsg').className = 'msg';
+      if ($('fBody').dataset.ready) return;
+      try {
+        buildForm(await getSchema());
+        $('fBody').dataset.ready = '1';
+      } catch (err) {
+        $('fBody').innerHTML = `<div class="state"><strong>Borang tidak dapat dimuatkan</strong>${esc(err.message)}</div>`;
+      }
+    }
+    function closeForm() { $('fov').hidden = true; document.body.style.overflow = ''; lastFocus?.focus?.(); }
+
+    function buildForm(sc) {
+      const items = sc.items;
+      const hasSections = items.some(i => i.type === 'section');
+      const imgItems = items.filter(i => i.type === 'file' && i.image);
+      let html = '', open = false, n = 0;
+      const startGrid = () => { if (!open) { html += '<div class="fgrid">'; open = true; } };
+      const endGrid = () => { if (open) { html += '</div>'; open = false; } };
+
+      if (sc.hasEmail) {
+        let saved = ''; try { saved = localStorage.getItem('kmb-lap-email') || ''; } catch (e) {}
+        html += `<h3 class="fsec">Penghantar</h3>`;
+        startGrid();
+        html += `<div class="q" data-key="__email" data-type="email" data-req="1"><label for="q_email">Alamat e-mel<span class="req">*</span></label>
+          <input type="email" id="q_email" autocomplete="email" placeholder="nama@mara.gov.my" value="${esc(saved)}">
+          <div class="err">Isi alamat e-mel yang sah.</div></div>`;
+      }
+
+      items.forEach(it => {
+        if (it.type === 'section') { endGrid(); html += `<h3 class="fsec">${esc(it.title)}</h3>${it.help ? `<p class="fsec-help">${esc(it.help)}</p>` : ''}`; return; }
+        if (it.type === 'file' && it.image && it !== imgItems[0]) return;   // semua gambar dalam satu pemilih
+        if (!hasSections) { const sec = SECTIONS.find(([re]) => re.test(it.title)); if (sec) { endGrid(); html += `<h3 class="fsec">${sec[1]}</h3>`; } }
+        startGrid();
+        const id = 'q' + (n++);
+        const req = it.required ? '<span class="req">*</span>' : '';
+        const help = it.help ? `<p class="qh">${esc(it.help)}</p>` : '';
+        const attrs = `data-key="${esc(it.title)}" data-type="${it.type}" data-req="${it.required ? 1 : ''}"`;
+        const half = ['date', 'time'].includes(it.type) ? ' half' : '';
+        const lbl = `<label for="${id}">${esc(it.title)}${req}</label>`;
+
+        if (it.type === 'text') html += `<div class="q" ${attrs}>${lbl}${help}<input type="text" id="${id}"><div class="err">Ruangan ini wajib diisi.</div></div>`;
+        else if (it.type === 'paragraph') html += `<div class="q" ${attrs}>${lbl}${help}<textarea id="${id}"></textarea><div class="err">Ruangan ini wajib diisi.</div></div>`;
+        else if (it.type === 'date') html += `<div class="q${half}" ${attrs}>${lbl}${help}<input type="date" id="${id}"><div class="err">Pilih tarikh.</div></div>`;
+        else if (it.type === 'time') html += `<div class="q${half}" ${attrs}>${lbl}${help}<input type="time" id="${id}"><div class="err">Pilih masa.</div></div>`;
+        else if (it.type === 'datetime') html += `<div class="q" ${attrs}>${lbl}${help}<input type="datetime-local" id="${id}"><div class="err">Pilih tarikh dan masa.</div></div>`;
+        else if (it.type === 'choice' || it.type === 'checkbox') {
+          const multi = it.type === 'checkbox';
+          const isKat = /kategori/i.test(it.title);
+          const opts = (it.choices || []).map(c => {
+            const inner = isKat ? `<b>${esc(title(c))}</b>${katInfo(c) ? `<small>${esc(katInfo(c))}</small>` : ''}` : esc(tidy(c));
+            return `<label class="opt"><input type="${multi ? 'checkbox' : 'radio'}" name="${id}" value="${esc(c)}"><span>${inner}</span></label>`;
+          }).join('');
+          const other = it.other ? `<label class="opt"><input type="${multi ? 'checkbox' : 'radio'}" name="${id}" value="__other"><span>${isKat ? '<b>Lain-lain</b><small>Taip kategori lain.</small>' : 'Lain-lain'}</span></label>` : '';
+          html += `<div class="q" ${attrs}><span class="ql">${esc(it.title)}${req}</span>${help}
+            <div class="opts${isKat ? ' cards' : ''}" role="${multi ? 'group' : 'radiogroup'}" aria-label="${esc(it.title)}">${opts}${other}</div>
+            ${it.other ? `<input type="text" class="other-in" placeholder="Nyatakan" hidden aria-label="Nyatakan lain-lain">` : ''}
+            <div class="err">Pilih satu jawapan.</div></div>`;
+        }
+        else if (it.type === 'file' && it.image) {
+          html += `<div class="q" data-key="__photos" data-type="photos">
+            <p class="qh">Sehingga ${imgItems.length} gambar. Gambar dikecilkan secara automatik sebelum dihantar.</p>
+            <div class="drop"><div class="thumbs" id="thumbs"></div></div>
+            <input type="file" id="photoIn" accept="image/*" multiple hidden></div>`;
+        }
+        else if (it.type === 'file') {
+          html += `<div class="q" ${attrs}><span class="ql">${esc(it.title)}${req}</span>${help}
+            <div class="fileline"><button type="button" class="fbtn" data-pick="${id}">Pilih fail</button><span id="${id}_n" class="qh" style="margin:0">Tiada fail dipilih (maks 10 MB)</span></div>
+            <input type="file" id="${id}" hidden><div class="err">Muat naik fail.</div></div>`;
+        }
+      });
+      endGrid();
+      $('fBody').innerHTML = html;
+      photos = []; drawThumbs();
+
+      // Lain-lain: tunjuk kotak teks
+      $('fBody').querySelectorAll('.q').forEach(q => {
+        const o = q.querySelector('.other-in'); if (!o) return;
+        q.addEventListener('change', () => { o.hidden = !q.querySelector('input[value="__other"]:checked'); if (!o.hidden) o.focus(); });
+      });
+      // Fail biasa
+      $('fBody').querySelectorAll('[data-pick]').forEach(b => {
+        const inp = $(b.dataset.pick), key = b.closest('.q').dataset.key;
+        b.onclick = () => inp.click();
+        inp.onchange = async () => {
+          const f = inp.files[0]; if (!f) return;
+          if (f.size > 10 * 1024 * 1024) { $(inp.id + '_n').textContent = 'Fail melebihi 10 MB. Pilih fail lain.'; inp.value = ''; return; }
+          otherFiles[key] = { name: f.name, mime: f.type || 'application/octet-stream', data: await toB64(f) };
+          $(inp.id + '_n').textContent = f.name;
+        };
+      });
+      const pi = $('photoIn');
+      if (pi) pi.onchange = async () => {
+        const max = imgItems.length;
+        for (const f of [...pi.files]) {
+          if (photos.length >= max) break;
+          if (!/^image\//.test(f.type)) continue;
+          try { photos.push(await shrink(f)); } catch (e) { /* abaikan fail rosak */ }
+        }
+        pi.value = ''; drawThumbs();
+      };
+    }
+
+    function drawThumbs() {
+      const box = $('thumbs'); if (!box) return;
+      const max = (schema?.items || []).filter(i => i.type === 'file' && i.image).length;
+      box.innerHTML = photos.map((p, k) => `<figure><img src="${p.url}" alt="Gambar ${k + 1}"><button type="button" data-rm="${k}" aria-label="Buang gambar ${k + 1}">&times;</button></figure>`).join('') +
+        (photos.length < max ? `<button type="button" class="addimg" id="addImg"><span>${ICON_IMG}Tambah gambar</span></button>` : '');
+      box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { photos.splice(+b.dataset.rm, 1); drawThumbs(); });
+      $('addImg') && ($('addImg').onclick = () => $('photoIn').click());
+    }
+
+    function toB64(blob) {
+      return new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1]); fr.onerror = no; fr.readAsDataURL(blob); });
+    }
+    async function shrink(file) {
+      const bmp = await createImageBitmap(file);
+      const k = Math.min(1, MAX_PHOTO / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
+      const name = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+      return { url: URL.createObjectURL(blob), data: await toB64(blob), mime: 'image/jpeg', name };
+    }
+
+    function collect() {
+      const answers = {}, files = {};
+      let email = '', firstBad = null;
+      $('fBody').querySelectorAll('.q[data-key]').forEach(q => {
+        const key = q.dataset.key, type = q.dataset.type, req = !!q.dataset.req;
+        let v = '';
+        if (type === 'email') { v = q.querySelector('input').value.trim(); email = v; q.classList.toggle('bad', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)); if (q.classList.contains('bad')) firstBad ||= q; return; }
+        if (type === 'photos') return;
+        if (type === 'choice' || type === 'checkbox') {
+          const picked = [...q.querySelectorAll('input:checked')].map(i => i.value === '__other' ? (q.querySelector('.other-in')?.value.trim() || '') : i.value).filter(Boolean);
+          v = type === 'checkbox' ? picked : (picked[0] || '');
+        } else if (type === 'file') {
+          if (otherFiles[key]) files[key] = [otherFiles[key]];
+          v = otherFiles[key] ? 'ada' : '';
+        } else v = q.querySelector('input, textarea').value.trim();
+        const empty = Array.isArray(v) ? !v.length : !v;
+        q.classList.toggle('bad', req && empty);
+        if (req && empty) firstBad ||= q;
+        if (type !== 'file' && !empty) answers[key] = v;
+      });
+      const imgTitles = (schema.items || []).filter(i => i.type === 'file' && i.image).map(i => i.title);
+      photos.forEach((p, k) => { if (imgTitles[k]) files[imgTitles[k]] = [{ name: p.name, mime: p.mime, data: p.data }]; });
+      return { email, answers, files, firstBad };
+    }
+
+    $('rForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const { email, answers, files, firstBad } = collect();
+      const msg = $('fMsg');
+      if (firstBad) {
+        msg.className = 'msg err'; msg.textContent = 'Ada ruangan wajib yang belum diisi.';
+        firstBad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      const btn = $('fSubmit');
+      btn.disabled = true; btn.textContent = photos.length ? 'Sedang memuat naik gambar…' : 'Sedang menghantar…';
+      msg.className = 'msg'; msg.textContent = '';
+      try {
+        let res;
+        if (DEMO) { await new Promise(r => setTimeout(r, 600)); res = { success: true, data: all }; }
+        else {
+          const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'submit', email, answers, files }) });
+          res = await r.json();
+        }
+        if (!res.success) throw new Error(res.message || 'Laporan tidak dapat dihantar.');
+        try { localStorage.setItem('kmb-lap-email', email); } catch (er) {}
+        all = res.data || all;
+        $('fBody').dataset.ready = ''; Object.keys(otherFiles).forEach(k => delete otherFiles[k]);
+        closeForm(); render(); toast('Laporan dihantar');
+      } catch (err) {
+        msg.className = 'msg err'; msg.textContent = 'Belum dihantar: ' + err.message;
+      } finally {
+        btn.disabled = false; btn.textContent = 'Hantar laporan';
+      }
+    });
+    function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; setTimeout(() => el.hidden = true, 2800); }
+
+    $('btnSend').addEventListener('click', openForm);
+    $('fClose').addEventListener('click', closeForm);
+    $('fCancel').addEventListener('click', closeForm);
+    $('fov').addEventListener('click', e => { if (e.target.id === 'fov') closeForm(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('fov').hidden) closeForm(); });
+
+    function demoSchema() {
+      const T = (title, type, required, extra) => Object.assign({ title, type, required: !!required, help: '' }, extra || {});
+      const ch = (title, choices, req) => T(title, 'choice', req, { choices, other: false });
+      return { hasEmail: true, items: [
+        T('Nama Program / Aktiviti', 'text', 1),
+        ch('Kategori Program / Aktiviti', ['AKADEMIK', 'KEUSAHAWANAN', 'KEROHANIAN', 'KHIDMAT MASYARAKAT / SOSIAL', 'SUKAN / BUDAYA / KOKURIKULUM', 'ANJURAN BPT'], 1),
+        T('Tarikh mula', 'date', 1), T('Tarikh tamat', 'date', 1), T('Tempat', 'text', 1),
+        T('Masa mula', 'time'), T('Masa tamat', 'time'),
+        T('Perasmi', 'text'), T('Senarai Jemputan Kehormat', 'paragraph'), T('Penganjur', 'text', 1), T('Kerjasama', 'text'),
+        T('Bilangan peserta', 'text', 1), T('Senarai nama peserta (sila muatnaik fail)', 'file', 0, { image: false }), T('Kumpulan sasaran', 'text'),
+        T('Objektif 1', 'text', 1), T('Objektif 2', 'text'), T('Objektif 3', 'text'), T('Impak', 'paragraph'),
+        ch('Peringkat Penyertaan', ['KMB (kolej / dalaman)', 'Daerah / Komuniti / NGO', 'Negeri', 'Kebangsaan', 'Antarabangsa'], 1),
+        ch('Pencapaian', ['Tempat Pertama  / Johan', 'Tempat Kedua / Naib Johan', 'Tempat Ketiga', 'Tempat Keempat', 'Tempat Ke 6-10', 'Penyertaan', 'Penganjuran'], 1),
+        T('Huraian Program', 'paragraph', 1), T('Perbelanjaan', 'text'), T('Disediakan oleh:', 'text', 1),
+        ...[1, 2, 3, 4, 5, 6].map(k => T('Gambar ' + k, 'file', 0, { image: true }))
+      ] };
     }
 
     /* ---------- Peristiwa ---------- */
