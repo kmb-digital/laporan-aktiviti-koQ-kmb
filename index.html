@@ -243,6 +243,9 @@
       .medal.silver { background: #eceff2; color: #3e4750; } .medal.silver i { background: #a9b2bc; }
       .medal.bronze { background: #f6e5d8; color: #6e3d1a; } .medal.bronze i { background: #b8743f; }
       .medal.host { background: #e6edf5; color: var(--navy-2); } .medal.host i { background: var(--navy-3); }
+      .medal.honor { background: #e3f1ee; color: #1f5f56; } .medal.honor i { background: #2f8f83; }
+      .medal em { font-style: normal; font-weight: 700; margin-left: 2px; }
+      .foot, .chips { display: flex; flex-wrap: wrap; gap: 6px; }
       .state { grid-column: 1 / -1; text-align: center; padding: 56px 16px; color: var(--muted); }
       .state strong { display: block; font: 700 20px var(--serif); color: var(--navy); margin-bottom: 4px; }
       .spin { width: 30px; height: 30px; border: 3px solid var(--line); border-top-color: var(--amber); border-radius: 50%;
@@ -366,6 +369,22 @@
     .opt input:focus-visible + span { outline: 3px solid var(--amber); outline-offset: 2px; }
     .other-in { margin-top: 10px; }
 
+    .awards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 8px; }
+    .aw { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 8px 10px 8px 12px; min-height: 52px; }
+    .aw label { flex: 1; display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14.5px; }
+    .aw input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--navy); flex: none; }
+    .aw .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; background: #c8bfae; }
+    .aw.gold .dot { background: #d4a72c; } .aw.silver .dot { background: #a9b2bc; } .aw.bronze .dot { background: #b8743f; }
+    .aw.honor .dot { background: #2f8f83; } .aw.host .dot { background: var(--navy-3); }
+    .aw.on { border-color: var(--navy-2); background: #eef3fa; }
+    .step { display: none; align-items: center; border: 1px solid var(--line); border-radius: 999px; background: #fff; flex: none; }
+    .aw.on .step { display: inline-flex; }
+    .step button { width: 32px; height: 32px; border: 0; background: none; font-size: 18px; cursor: pointer; color: var(--navy); border-radius: 50%; }
+    .step input { width: 34px; text-align: center; border: 0; font-weight: 700; font-size: 15px; padding: 0; background: none; -moz-appearance: textfield; }
+    .step input::-webkit-inner-spin-button { -webkit-appearance: none; }
+    .aw-other { margin-top: 10px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+    .aw-sum { margin-top: 10px; font-size: 13.5px; color: var(--muted); }
+    .aw-sum b { color: var(--navy); }
     .opts.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px; }
     .opts.cards .opt span { display: block; border-radius: 12px; padding: 13px 15px; height: 100%; }
     .opts.cards b { display: block; font: 700 15.5px/1.3 var(--serif); color: var(--navy); margin-bottom: 4px; }
@@ -478,11 +497,21 @@
       if (/perak|naib|kedua|silver/.test(s)) return 'silver';
       if (/gangsa|ketiga|bronze/.test(s)) return 'bronze';
       if (/emas|johan|juara|pertama|gold|platinum/.test(s)) return 'gold';
+      if (/sanjungan|anugerah|khas|saguhati|kehormat|merit/.test(s)) return 'honor';
       if (/penganjur/.test(s)) return 'host';
       return '';
     }
-    const isWin = t => ['gold', 'silver', 'bronze'].includes(medal(t));
-    const medalChip = t => t ? `<span class="medal ${medal(t)}"><i></i>${esc(tidy(t))}</span>` : '';
+    // Pencapaian boleh berbilang: "2 × Pingat Gangsa; 3 × Sanjungan Kehormat". Data lama: satu nilai.
+    function awards(t) {
+      return String(t || '').split(/\s*;\s*/).map(p => p.trim()).filter(Boolean).map(p => {
+        const m = p.match(/^(\d+)\s*[×x]\s*(.+)$/i);
+        return m ? { n: +m[1], name: tidy(m[2]) } : { n: 1, name: tidy(p) };
+      });
+    }
+    const isWinName = n => ['gold', 'silver', 'bronze'].includes(medal(n));
+    const winCount = t => awards(t).reduce((s, a) => s + (isWinName(a.name) ? a.n : 0), 0);
+    const medalChip = t => awards(t).map(a =>
+      `<span class="medal ${medal(a.name)}"><i></i>${esc(a.name)}${a.n > 1 ? ` <em>×${a.n}</em>` : ''}</span>`).join('');
 
     /* ---------- Muat data ---------- */
     async function load() {
@@ -514,7 +543,7 @@
       return inYear().filter(r => {
         if (st.cat && r.kategori !== st.cat) return false;
         if (st.per && r.peringkat !== st.per) return false;
-        if (st.pen && r.pencapaian !== st.pen) return false;
+        if (st.pen && !awards(r.pencapaian).some(a => a.name === st.pen)) return false;
         if (q) {
           const hay = [r.nama, r.penganjur, r.kategori, ...(r.butiran || []).map(b => b.v)].join(' ').toLowerCase();
           if (!hay.includes(q)) return false;
@@ -537,7 +566,7 @@
         cats.map(([k, n]) => `<button aria-pressed="${st.cat === k}" data-c="${esc(k)}">${esc(title(k))}<small>${n}</small></button>`).join('');
 
       fillSelect('fPeringkat', base, 'peringkat', 'Peringkat', 'per');
-      fillSelect('fPencapaian', base, 'pencapaian', 'Pencapaian', 'pen');
+      fillSelect('fPencapaian', base.map(r => awards(r.pencapaian)).flat().map(a => ({ pencapaian: a.name })), 'pencapaian', 'Pencapaian', 'pen');
 
       const rows = filtered();
       figs(base);
@@ -571,12 +600,12 @@
 
     function figs(rows) {
       const tinggi = rows.filter(r => /kebangsaan|antarabangsa/i.test(r.peringkat || '')).length;
-      const menang = rows.filter(r => isWin(r.pencapaian)).length;
+      const menang = rows.reduce((s, r) => s + winCount(r.pencapaian), 0);
       const gmb = rows.reduce((s, r) => s + (r.gambar || []).length, 0);
       $('figs').innerHTML = `
         <div class="fig"><b>${rows.length}</b><span>aktiviti</span></div>
         <div class="fig"><b>${tinggi}</b><span>peringkat kebangsaan / antarabangsa</span></div>
-        <div class="fig win"><b>${menang}</b><span>kemenangan (tempat 1–3)</span></div>
+        <div class="fig win"><b>${menang}</b><span>pingat / tempat 1–3</span></div>
         <div class="fig"><b>${gmb}</b><span>gambar</span></div>`;
     }
 
@@ -613,9 +642,10 @@
 
     /* ---------- Dashboard ---------- */
     const PEN_GROUPS = [
-      ['Tempat pertama / johan', '#d4a72c', t => /pertama|johan|juara|emas/i.test(t) && !/naib/i.test(t)],
-      ['Tempat kedua / naib johan', '#8e99a6', t => /kedua|naib|perak/i.test(t)],
-      ['Tempat ketiga', '#a8602e', t => /ketiga|gangsa/i.test(t)],
+      ['Emas / tempat pertama', '#d4a72c', t => /pertama|johan|juara|emas/i.test(t) && !/naib/i.test(t)],
+      ['Perak / tempat kedua', '#8e99a6', t => /kedua|naib|perak/i.test(t)],
+      ['Gangsa / tempat ketiga', '#a8602e', t => /ketiga|gangsa/i.test(t)],
+      ['Sanjungan / anugerah khas', '#2f8f83', t => /sanjungan|anugerah|khas|saguhati|kehormat|merit/i.test(t)],
       ['Kedudukan lain', '#6f8fb3', t => /tempat|keempat|kelima/i.test(t)],
       ['Penganjuran', '#1b3b6f', t => /penganjur/i.test(t)],
       ['Penyertaan', '#cfc4ad', t => /penyertaan|peserta/i.test(t)],
@@ -647,10 +677,15 @@
 
       // Pencapaian
       const counts = PEN_GROUPS.map(() => 0);
-      rows.forEach(r => { const t = r.pencapaian || ''; const i = t ? PEN_GROUPS.findIndex(g => g[2](t)) : PEN_GROUPS.length - 1; counts[i]++; });
-      const tot = rows.length || 1;
+      rows.forEach(r => {
+        const aw = awards(r.pencapaian);
+        if (!aw.length) { counts[PEN_GROUPS.length - 1]++; return; }
+        aw.forEach(a => { counts[PEN_GROUPS.findIndex(g => g[2](a.name))] += a.n; });
+      });
+      const tot = counts.reduce((a, b) => a + b, 0) || 1;
       const wins = counts[0] + counts[1] + counts[2];
-      $('penSub').textContent = rows.length ? `${wins} daripada ${rows.length} aktiviti di tempat 1–3` : 'Tiada aktiviti';
+      const withWin = rows.filter(r => winCount(r.pencapaian) > 0).length;
+      $('penSub').textContent = rows.length ? `${wins} pingat / tempat 1–3 daripada ${withWin} aktiviti` : 'Tiada aktiviti';
       $('stack').innerHTML = PEN_GROUPS.map((g, i) => counts[i]
         ? `<i style="flex:${counts[i]};background:${g[1]}" data-tip="${esc(g[0])}: ${counts[i]}"></i>` : '').join('');
       $('legend').innerHTML = PEN_GROUPS.map((g, i) => counts[i]
@@ -811,6 +846,7 @@
     }
     function filled(q) {
       const type = q.dataset.type;
+      if (type === 'awards') return !!awardsValue(q);
       if (type === 'choice' || type === 'checkbox') return !!q.querySelector('input:checked');
       if (type === 'file') return q.dataset.names ? !!(q._names?.length) : !!otherFiles[q.dataset.key];
       const el = q.querySelector('input, textarea'); return !!el?.value.trim();
@@ -866,6 +902,19 @@
         else if (it.type === 'date') html += `<div class="q${half}" ${attrs}>${lbl}${help}<input type="date" id="${id}"><div class="err">Pilih tarikh.</div></div>`;
         else if (it.type === 'time') html += `<div class="q${half}" ${attrs}>${lbl}${help}<input type="time" id="${id}"><div class="err">Pilih masa.</div></div>`;
         else if (it.type === 'datetime') html += `<div class="q" ${attrs}>${lbl}${help}<input type="datetime-local" id="${id}"><div class="err">Pilih tarikh dan masa.</div></div>`;
+        else if (/^pencapaian/i.test(it.title)) {
+          const list = awardOptions(it.choices || []);
+          html += `<div class="q" data-key="${esc(it.title)}" data-type="awards" data-req="${it.required ? 1 : ''}"><span class="ql">${esc(it.title)}${req}</span>
+            <p class="qh">Tandakan semua pencapaian dan isi bilangan. Contoh: 2 Pingat Gangsa dan 3 Sanjungan Kehormat.</p>
+            <div class="awards">${list.map((c, k) => `<div class="aw ${medal(c)}">
+                <label><input type="checkbox" value="${esc(c)}"><span class="dot"></span>${esc(tidy(c))}</label>
+                <span class="step"><button type="button" data-d="-1" aria-label="Kurang">−</button><input type="number" min="1" max="99" value="1" aria-label="Bilangan ${esc(tidy(c))}"><button type="button" data-d="1" aria-label="Tambah">+</button></span>
+              </div>`).join('')}</div>
+            <div class="aw-other"><input type="text" placeholder="Pencapaian lain (jika ada), contoh: Anugerah Pembentangan Terbaik" aria-label="Pencapaian lain">
+              <span class="step" style="display:inline-flex"><button type="button" data-d="-1" aria-label="Kurang">−</button><input type="number" min="1" max="99" value="1" aria-label="Bilangan pencapaian lain"><button type="button" data-d="1" aria-label="Tambah">+</button></span></div>
+            <div class="aw-sum" hidden></div>
+            <div class="err">Tandakan sekurang-kurangnya satu pencapaian.</div></div>`;
+        }
         else if (it.type === 'choice' || it.type === 'checkbox') {
           const multi = it.type === 'checkbox';
           const isKat = /kategori/i.test(it.title);
@@ -950,6 +999,22 @@
       $('fBody').querySelectorAll('.q[data-key]').forEach(x => {
         if (/^bilangan peserta/i.test(x.dataset.key)) x.querySelector('input')?.addEventListener('input', e => { e.target.dataset.auto = ''; });
       });
+      $('fBody').querySelectorAll('[data-type="awards"]').forEach(q => {
+        const sum = q.querySelector('.aw-sum');
+        const upd = () => {
+          q.querySelectorAll('.aw').forEach(a => a.classList.toggle('on', a.querySelector('input[type=checkbox]').checked));
+          const v = awardsValue(q);
+          sum.hidden = !v;
+          sum.innerHTML = v ? `Akan disimpan: <b>${esc(v.replace(/;\s*/g, ', '))}</b>` : '';
+        };
+        q.addEventListener('change', upd);
+        q.addEventListener('input', upd);
+        q.querySelectorAll('.step button').forEach(b => b.onclick = () => {
+          const inp = b.parentNode.querySelector('input');
+          inp.value = Math.max(1, Math.min(99, (parseInt(inp.value, 10) || 1) + +b.dataset.d));
+          upd(); progress();
+        });
+      });
       const pi = $('photoIn');
       if (pi) pi.onchange = async () => {
         const max = imgItems.length;
@@ -960,6 +1025,27 @@
         }
         pi.value = ''; drawThumbs();
       };
+    }
+
+    /* Pilihan pencapaian: dari Google Form + pingat dan anugerah biasa */
+    function awardOptions(formChoices) {
+      const order = ['Pingat Emas', 'Pingat Perak', 'Pingat Gangsa',
+        ...formChoices.filter(c => !/penyertaan|penganjur/i.test(c)),
+        'Sanjungan Kehormat', 'Anugerah Khas',
+        ...formChoices.filter(c => /penyertaan|penganjur/i.test(c))];
+      const seen = new Set();
+      return order.filter(c => { const k = tidy(c).toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+    }
+    function awardsValue(q) {
+      const parts = [];
+      q.querySelectorAll('.aw.on').forEach(a => {
+        const n = Math.max(1, Math.min(99, parseInt(a.querySelector('.step input').value, 10) || 1));
+        const name = tidy(a.querySelector('input[type=checkbox]').value);
+        parts.push(n > 1 ? `${n} × ${name}` : name);
+      });
+      const o = q.querySelector('.aw-other input[type=text]').value.trim();
+      if (o) { const n = Math.max(1, parseInt(q.querySelector('.aw-other .step input').value, 10) || 1); parts.push(n > 1 ? `${n} × ${tidy(o)}` : tidy(o)); }
+      return parts.join('; ');
     }
 
     /* Seragamkan senarai nama yang ditampal (Excel, Word, WhatsApp, senarai bernombor) */
@@ -1026,7 +1112,9 @@
         let v = '';
         if (type === 'email') { v = q.querySelector('input').value.trim(); email = v; q.classList.toggle('bad', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)); if (q.classList.contains('bad')) firstBad ||= q; return; }
         if (type === 'photos') return;
-        if (type === 'choice' || type === 'checkbox') {
+        if (type === 'awards') {
+          v = awardsValue(q);
+        } else if (type === 'choice' || type === 'checkbox') {
           const picked = [...q.querySelectorAll('input:checked')].map(i => i.value === '__other' ? (q.querySelector('.other-in')?.value.trim() || '') : i.value).filter(Boolean);
           v = type === 'checkbox' ? picked : (picked[0] || '');
         } else if (type === 'file') {
@@ -1153,7 +1241,7 @@
           { k: 'Huraian Program', v: 'Huraian contoh program ini.' }, { k: 'Disediakan oleh:', v: 'Unit Contoh' }] });
       return [
         D('2026-04-07', '2026-04-09', 'Pertandingan Contoh Inovasi', 'ANJURAN BPT', 'Antarabangsa', 'Tempat Pertama  / Johan', 4),
-        D('2026-03-02', '2026-03-06', 'Olimpiad Contoh Sains', 'AKADEMIK', 'Kebangsaan', 'Tempat Kedua / Naib Johan', 3),
+        D('2026-03-02', '2026-03-06', 'Olimpiad Contoh Sains', 'AKADEMIK', 'Kebangsaan', '2 × Pingat Gangsa; 3 × Sanjungan Kehormat', 3),
         D('2026-01-17', '2026-01-17', 'Program Contoh Khidmat Komuniti', 'KHIDMAT MASYARAKAT / SOSIAL', 'Daerah / Komuniti / NGO', 'Penyertaan', 3),
         D('2026-01-24', '2026-01-24', 'Saringan Contoh Olimpiad', 'AKADEMIK', 'Kebangsaan', 'Tempat Ketiga', 0),
         D('2025-10-16', '2025-10-19', 'Kejohanan Contoh Sukan', 'SUKAN / BUDAYA / KOKURIKULUM', 'Kebangsaan', 'Tempat Ke 6-10', 2),
