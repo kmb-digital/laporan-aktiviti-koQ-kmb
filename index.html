@@ -2,626 +2,572 @@
 <html lang="ms">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Laporan Aktiviti Pelajar · KMB</title>
-  <meta name="description" content="Rekod penyertaan dan pencapaian pelajar Kolej MARA Banting dalam program dan pertandingan.">
+  <meta name="description" content="Galeri aktiviti, penyertaan dan pencapaian pelajar Kolej MARA Banting.">
 
   <!-- Thumbnail WhatsApp / media sosial -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="Laporan Aktiviti Pelajar KMB">
-  <meta property="og:description" content="Hantar dan semak rekod penyertaan serta pencapaian pelajar Kolej MARA Banting.">
+  <meta property="og:description" content="Galeri aktiviti, penyertaan dan pencapaian pelajar Kolej MARA Banting.">
   <meta property="og:url" content="https://kmb-digital.github.io/laporan-aktiviti-koQ-kmb/">
   <meta property="og:image" content="https://kmb-digital.github.io/laporan-aktiviti-koQ-kmb/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-
-  <!-- Pasang di skrin utama -->
-  <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#14263d">
   <link rel="icon" type="image/png" href="icons/favicon.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Aktiviti KMB">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --navy: #14263d;
-      --navy-2: #1f3a5c;
-      --cream: #f6f1e6;
-      --paper: #fffdf8;
-      --amber: #c98a2b;
-      --terracotta: #a9502b;
-      --ink: #1d2733;
-      --muted: #5f6b78;
-      --line: #e4dccb;
-      --gold: #b8860b;  --gold-bg: #fbf1d6;
-      --silver: #6b7682; --silver-bg: #eceff2;
-      --bronze: #9a5a2c; --bronze-bg: #f6e5d8;
-      --ok: #2f7a4f; --err: #b3261e;
+      --navy: #14263d; --navy-2: #1f3a5c; --navy-3: #2d4c73;
+      --cream: #f6f1e6; --paper: #fffdf8;
+      --amber: #c98a2b; --terracotta: #a9502b;
+      --ink: #1d2733; --muted: #5f6b78; --line: #e4dccb;
       --serif: Georgia, 'Times New Roman', serif;
       --sans: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
-      --r: 10px;
     }
-    * { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; }
-    body {
-      margin: 0; background: var(--cream); color: var(--ink);
-      font: 15px/1.5 var(--sans);
-    }
+    * { box-sizing: border-box; min-width: 0; }
+    body { margin: 0; background: var(--cream); color: var(--ink); font: 15.5px/1.55 var(--sans); overflow-x: clip; }
     button, input, select { font: inherit; color: inherit; }
     :focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
-    .wrap { max-width: 1160px; margin: 0 auto; padding: 0 18px; }
-
-    /* ---------- Masthead ---------- */
-    .mast { background: var(--navy); color: #fff; border-bottom: 4px solid var(--amber); }
-    .mast .wrap {
-      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
-      padding-top: 22px; padding-bottom: 22px;
-    }
-    .mast img { width: 58px; height: auto; background: #fff; border-radius: 50%; padding: 5px; flex: none; }
-    .mast .title { flex: 1 1 260px; min-width: 0; }
-    .mast h1 { font: 700 clamp(24px, 4vw, 34px)/1.1 var(--serif); margin: 0; letter-spacing: .2px; }
-    .mast p { margin: 6px 0 0; color: #c9d4e2; font-size: 14px; }
-    .mast .actions { display: flex; gap: 10px; flex-wrap: wrap; }
-
-    .btn {
-      border: 0; border-radius: 999px; padding: 11px 20px; font-weight: 600; cursor: pointer;
-      min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap;
-    }
-    .btn-amber { background: var(--amber); color: #1b1408; }
-    .btn-amber:hover { background: #d99a3a; }
-    .btn-ghost { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.45); }
-    .btn-ghost:hover { border-color: #fff; }
-    .btn-navy { background: var(--navy); color: #fff; }
-    .btn-navy:hover { background: var(--navy-2); }
-    .btn-plain { background: #ece5d6; color: var(--ink); }
-    .btn:disabled { opacity: .6; cursor: not-allowed; }
-    .btn svg { width: 18px; height: 18px; }
-
-    /* ---------- Ringkasan ---------- */
-    .summary {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
-      background: var(--paper); border: 1px solid var(--line); border-radius: var(--r);
-      margin: 22px 0 18px; overflow: hidden;
-    }
-    .stat { padding: 16px 20px; border-left: 1px solid var(--line); }
-    .stat:first-child { border-left: 0; }
-    .stat b { display: block; font: 700 30px/1.1 var(--serif); color: var(--navy); }
-    .stat span { font-size: 13px; color: var(--muted); }
-    .stat.medal b { color: var(--terracotta); }
-
-    /* ---------- Penapis ---------- */
-    .panel { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); }
-    .filters { padding: 16px; display: grid; gap: 12px;
-      grid-template-columns: 1.8fr 0.8fr repeat(3, 1fr) 1fr 1fr; align-items: end; }
-    .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
-    .field input, .field select {
-      width: 100%; min-height: 42px; padding: 8px 11px; border: 1px solid var(--line);
-      border-radius: 8px; background: #fff;
-    }
-    .field input:focus, .field select:focus { border-color: var(--navy-2); outline: none; box-shadow: 0 0 0 3px rgba(31,58,92,.15); }
-    .filter-foot {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      border-top: 1px solid var(--line); padding: 10px 16px; font-size: 13.5px; color: var(--muted);
-    }
-    .linkbtn { background: none; border: 0; color: var(--terracotta); font-weight: 600; cursor: pointer; padding: 6px 4px; }
-
-    /* ---------- Jadual ---------- */
-    .list { margin-top: 18px; }
-    .list h2, .charts h2 { font: 700 20px/1.2 var(--serif); color: var(--navy); margin: 0 0 10px; }
-    table { width: 100%; border-collapse: collapse; }
-    thead th {
-      text-align: left; font-size: 12.5px; font-weight: 600; color: var(--muted);
-      padding: 12px 14px; border-bottom: 2px solid var(--navy); white-space: nowrap; background: var(--paper);
-      position: sticky; top: 0;
-    }
-    tbody td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
-    tbody tr:hover { background: #faf5ea; }
-    td.num { color: var(--muted); width: 40px; }
-    td.date { white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }
-    td.name { font-weight: 600; color: var(--navy); }
-    .table-scroll { max-height: 640px; overflow: auto; border-radius: var(--r); }
-
-    .tag { display: inline-block; font-size: 12.5px; padding: 3px 10px; border-radius: 999px;
-      background: #eef2f7; color: var(--navy-2); white-space: nowrap; }
-    .medal-chip { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px;
-      padding: 3px 10px 3px 6px; border-radius: 999px; background: #efe9dc; color: var(--ink); }
-    .medal-chip i { width: 14px; height: 14px; border-radius: 50%; background: #c8bfae; flex: none;
-      box-shadow: inset 0 -2px 0 rgba(0,0,0,.15); }
-    .medal-chip.gold { background: var(--gold-bg); color: #6d4f07; } .medal-chip.gold i { background: #d4a72c; }
-    .medal-chip.silver { background: var(--silver-bg); color: #3e4750; } .medal-chip.silver i { background: #a9b2bc; }
-    .medal-chip.bronze { background: var(--bronze-bg); color: #6e3d1a; } .medal-chip.bronze i { background: #b8743f; }
-
-    .state { text-align: center; padding: 44px 16px; color: var(--muted); }
-    .state strong { display: block; font: 700 18px var(--serif); color: var(--navy); margin-bottom: 4px; }
-    .spinner { width: 28px; height: 28px; border: 3px solid var(--line); border-top-color: var(--amber);
-      border-radius: 50%; margin: 0 auto 12px; animation: spin 0.9s linear infinite; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* ---------- Carta ---------- */
-    .charts { margin-top: 26px; }
-    .chart-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .chart-card { padding: 16px; }
-    .chart-card h3 { margin: 0 0 10px; font: 700 16px var(--serif); color: var(--navy); }
-    .chart-box { position: relative; height: 260px; }
-
-    /* ---------- Footer ---------- */
-    footer { text-align: center; padding: 36px 16px 40px; color: var(--muted); font-size: 13px; }
-    footer img { width: 40px; height: auto; display: block; margin: 0 auto 8px; }
-    footer strong { display: block; color: var(--navy); font-size: 14px; }
-
-    /* ---------- Borang (dialog) ---------- */
-    .overlay { position: fixed; inset: 0; background: rgba(15,24,36,.55); display: none;
-      align-items: center; justify-content: center; padding: 16px; z-index: 50; }
-    .overlay.open { display: flex; }
-    .sheet { background: var(--paper); width: 100%; max-width: 520px; border-radius: 14px;
-      max-height: 92vh; overflow: auto; box-shadow: 0 20px 50px rgba(0,0,0,.25);
-      animation: rise .22s ease-out; }
-    @keyframes rise { from { transform: translateY(16px); opacity: 0; } }
-    .sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
-      padding: 20px 22px 12px; border-bottom: 1px solid var(--line); }
-    .sheet-head h2 { margin: 0; font: 700 21px var(--serif); color: var(--navy); }
-    .sheet-head p { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); }
-    .x { background: none; border: 0; font-size: 26px; line-height: 1; cursor: pointer; color: var(--muted);
-      width: 40px; height: 40px; border-radius: 50%; flex: none; }
-    .x:hover { background: #efe9dc; }
-    .sheet form { padding: 16px 22px 22px; display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
-    .sheet .full { grid-column: 1 / -1; }
-    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
-    .msg { grid-column: 1 / -1; font-size: 14px; font-weight: 600; min-height: 1px; }
-    .msg.ok { color: var(--ok); } .msg.err { color: var(--err); }
-    .sheet-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 10px; }
-
-    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(120px);
-      background: var(--navy); color: #fff; padding: 12px 20px; border-radius: 999px; font-weight: 600;
-      transition: transform .25s ease, opacity .25s; z-index: 60; opacity: 0; visibility: hidden; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
-    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; visibility: visible; }
-
-    .demo-bar { background: #fbf1d6; color: #6d4f07; border: 1px solid #e9d39a; border-radius: var(--r); padding: 10px 16px; margin-top: 14px; font-size: 14px; }
-    .ios-tip { display: none; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r);
-      padding: 12px 16px; margin-top: 14px; font-size: 14px; }
-    .ios-tip.show { display: block; }
-
-    /* ---------- Responsif ---------- */
-    @media (max-width: 980px) {
-      .filters { grid-template-columns: 1fr 1fr 1fr; }
-      .filters .search { grid-column: 1 / -1; }
-      .chart-grid { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 720px) {
-      .wrap { padding: 0 14px; }
-      .mast .wrap { padding-top: 16px; padding-bottom: 16px; }
-      .mast img { width: 46px; }
-      .mast .actions { width: 100%; flex-direction: column; gap: 8px; }
-      .mast .actions .btn-amber { order: -1; width: 100%; }
-      .mast .actions .btn-ghost { width: 100%; min-height: 40px; padding: 8px 16px; font-size: 14px; }
-      .summary { grid-template-columns: 1fr 1fr; }
-      .stat:nth-child(3) { border-left: 0; }
-      .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
-      .stat b { font-size: 26px; }
-      .filters { grid-template-columns: 1fr 1fr; }
-      .filters .search { grid-column: 1 / -1; }
-      .sheet form { grid-template-columns: 1fr; }
-
-      /* Jadual jadi kad */
-      .table-scroll { max-height: none; overflow: visible; }
-      table, tbody, tr, td { display: block; width: 100%; }
-      thead { display: none; }
-      tbody tr { padding: 14px 16px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 6px; }
-      tbody td { border: 0; padding: 0; flex: 0 0 100%; }
-      tbody tr td[colspan] { flex-basis: 100%; }
-      td.num { display: none; }
-      td.date { font-size: 13px; margin-bottom: 2px; }
-      td.name { font-size: 16px; margin-bottom: 8px; }
-      td.cat, td.lvl, td.ach { flex: 0 0 auto; width: auto; margin-bottom: 6px; }
-      td.org { font-size: 13.5px; color: var(--muted); margin-bottom: 8px; }
-      td.org::before { content: 'Penganjur: '; }
-      .chart-box { height: 230px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition: none !important; }
-    }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
 <body>
 
+  <!-- ===== Masthead + tab tahun ===== -->
+  <style>
+    .mast { background: var(--navy); color: #fff; }
+    .top { display: flex; align-items: center; gap: 14px; padding: 20px 0 6px; }
+    .top img { width: 52px; background: #fff; border-radius: 50%; padding: 4px; flex: none; }
+    .top .t { flex: 1; }
+    .top h1 { margin: 0; font: 700 clamp(22px, 3.4vw, 30px)/1.1 var(--serif); }
+    .top p { margin: 3px 0 0; color: #b9c6d6; font-size: 14px; }
+    .send { background: var(--amber); color: #1b1408; border: 0; border-radius: 999px; padding: 11px 20px;
+      font-weight: 600; min-height: 44px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      text-decoration: none; white-space: nowrap; flex: none; }
+    .send:hover { background: #d99a3a; }
+    .send svg { width: 18px; height: 18px; }
+
+    .years { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin-top: 18px; }
+    .years::-webkit-scrollbar { display: none; }
+    .years button { background: none; border: 0; color: #8fa1b7; cursor: pointer; flex: none;
+      font: 700 clamp(26px, 4.6vw, 44px)/1 var(--serif); padding: 10px 14px 16px;
+      border-bottom: 4px solid transparent; transition: color .15s; }
+    .years button:hover { color: #dfe6ef; }
+    .years button[aria-selected="true"] { color: #fff; border-bottom-color: var(--amber); }
+    .years button.all { font-size: clamp(16px, 2.2vw, 20px); font-family: var(--sans); font-weight: 600; align-self: flex-end; padding-bottom: 20px; }
+
+    .figs { display: flex; flex-wrap: wrap; gap: 8px 34px; padding: 18px 0 24px; border-top: 1px solid rgba(255,255,255,.12); }
+    .fig b { font: 700 30px/1 var(--serif); color: #fff; margin-right: 8px; }
+    .fig span { color: #b9c6d6; font-size: 14px; }
+    .fig.win b { color: #f0c36d; }
+    @media (max-width: 640px) {
+      .top { flex-wrap: wrap; }
+      .send { width: 100%; justify-content: center; order: 3; }
+      .figs { gap: 10px 22px; }
+      .fig b { font-size: 24px; }
+    }
+  </style>
   <header class="mast">
     <div class="wrap">
-      <img src="https://kmb-digital.github.io/assets/logo-kmb-256.png"
-           onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/kmb-digital/assets/main/logo-kmb-256.png'"
-           alt="Logo Kolej MARA Banting">
-      <div class="title">
-        <h1>Laporan Aktiviti Pelajar</h1>
-        <p>Rekod penyertaan dan pencapaian pelajar Kolej MARA Banting</p>
-      </div>
-      <div class="actions">
-        <button class="btn btn-ghost" id="btnInstall" hidden>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
-          Pasang di skrin utama
-        </button>
-        <button class="btn btn-amber" onclick="openForm()">
+      <div class="top">
+        <img src="https://kmb-digital.github.io/assets/logo-kmb-256.png"
+             onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/kmb-digital/assets/main/logo-kmb-256.png'"
+             alt="Logo Kolej MARA Banting">
+        <div class="t">
+          <h1>Laporan Aktiviti Pelajar</h1>
+          <p>Penyertaan dan pencapaian pelajar Kolej MARA Banting</p>
+        </div>
+        <a class="send" id="btnSend" href="#" target="_blank" rel="noopener" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           Hantar laporan
-        </button>
+        </a>
+      </div>
+      <nav class="years" id="years" role="tablist" aria-label="Pilih tahun"></nav>
+      <div class="figs" id="figs">
+        <div class="fig"><b>–</b><span>sedang memuatkan…</span></div>
       </div>
     </div>
   </header>
 
+  <!-- ===== Penapis ringkas ===== -->
+  <style>
+    .demo { background: #fbf1d6; color: #6d4f07; border: 1px solid #e9d39a; border-radius: 10px; padding: 10px 16px; margin-top: 18px; font-size: 14px; }
+    .tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 22px 0 6px; }
+    .search { position: relative; flex: 1 1 260px; max-width: 360px; }
+    .search svg { position: absolute; left: 14px; top: 50%; translate: 0 -50%; width: 18px; height: 18px; color: var(--muted); }
+    .search input { width: 100%; height: 44px; border: 1px solid var(--line); background: var(--paper);
+      border-radius: 999px; padding: 0 16px 0 42px; font-size: 16px; }
+    .pill-select { height: 44px; border: 1px solid var(--line); background: var(--paper); border-radius: 999px;
+      padding: 0 34px 0 16px; font-size: 15px; cursor: pointer; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235f6b78' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 14px center; }
+    .pill-select.on { border-color: var(--navy-2); background-color: #eaf0f7; font-weight: 600; }
+    .clear { background: none; border: 0; color: var(--terracotta); font-weight: 600; cursor: pointer; padding: 10px 6px; }
+
+    .cats { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 8px 0 4px; }
+    .cats::-webkit-scrollbar { display: none; }
+    .cats button { flex: none; border: 1px solid var(--line); background: var(--paper); border-radius: 999px;
+      padding: 8px 16px; font-size: 14px; cursor: pointer; min-height: 40px; }
+    .cats button:hover { border-color: var(--navy-3); }
+    .cats button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .cats small { opacity: .65; margin-left: 4px; }
+    @media (max-width: 640px) {
+      .search { max-width: none; flex-basis: 100%; }
+      .pill-select { flex: 1 1 40%; }
+    }
+    .count { color: var(--muted); font-size: 14px; margin: 10px 0 0; }
+  </style>
   <main class="wrap">
-    <div class="demo-bar" id="demoBar" hidden><b>Mod demo:</b> rekod di bawah ialah data contoh, bukan data sebenar dari Google Sheet.</div>
-    <div class="ios-tip" id="iosTip">
-      Untuk pasang di iPhone: tekan butang <b>Share</b> di Safari, kemudian pilih <b>Add to Home Screen</b>.
+    <div class="demo" id="demoBar" hidden><b>Mod demo:</b> data di bawah ialah contoh, bukan data sebenar dari Google Sheet.</div>
+
+    <div class="tools">
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="q" placeholder="Cari program, penganjur, tempat" aria-label="Cari aktiviti">
+      </label>
+      <select class="pill-select" id="fPeringkat" aria-label="Peringkat"></select>
+      <select class="pill-select" id="fPencapaian" aria-label="Pencapaian"></select>
+      <button class="clear" id="btnClear" hidden>Kosongkan</button>
     </div>
+    <div class="cats" id="cats" aria-label="Kategori"></div>
+    <p class="count" id="count"></p>
 
-    <section class="summary" aria-label="Ringkasan">
-      <div class="stat"><b id="sTotal">–</b><span id="sTotalLbl">aktiviti direkod</span></div>
-      <div class="stat"><b id="sTinggi">–</b><span>peringkat kebangsaan / antarabangsa</span></div>
-      <div class="stat medal"><b id="sMedal">–</b><span>pencapaian johan / pingat</span></div>
-      <div class="stat"><b id="sKat">–</b><span>kategori aktiviti</span></div>
+    <!-- ===== Galeri kad ===== -->
+    <style>
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 22px; margin: 16px 0 10px; }
+      .card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+        cursor: pointer; text-align: left; padding: 0; display: flex; flex-direction: column; transition: transform .15s, box-shadow .15s; }
+      .card:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(20,38,61,.12); }
+      .ph { position: relative; aspect-ratio: 4 / 3; background: var(--navy-2); overflow: hidden; }
+      .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .ph .none { position: absolute; inset: 0; display: grid; place-items: center; color: #8fa1b7;
+        background: linear-gradient(160deg, var(--navy-2), var(--navy)); }
+      .ph .none svg { width: 44px; height: 44px; opacity: .7; }
+      .ph .n { position: absolute; right: 10px; bottom: 10px; background: rgba(15,24,36,.75); color: #fff;
+        font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; display: inline-flex; gap: 5px; align-items: center; }
+      .ph .n svg { width: 14px; height: 14px; }
+      .ph .lvl { position: absolute; left: 10px; top: 10px; background: var(--paper); color: var(--navy);
+        font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+      .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+      .date { font-size: 13px; color: var(--muted); }
+      .card h3 { margin: 0; font: 700 18px/1.3 var(--serif); color: var(--navy);
+        display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+      .cat { font-size: 13px; color: var(--muted); }
+      .foot { margin-top: auto; padding-top: 8px; }
+      .medal { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px;
+        padding: 4px 11px 4px 7px; border-radius: 999px; background: #efe9dc; color: var(--ink); }
+      .medal i { width: 13px; height: 13px; border-radius: 50%; background: #c8bfae; box-shadow: inset 0 -2px 0 rgba(0,0,0,.15); }
+      .medal.gold { background: #fbf1d6; color: #6d4f07; } .medal.gold i { background: #d4a72c; }
+      .medal.silver { background: #eceff2; color: #3e4750; } .medal.silver i { background: #a9b2bc; }
+      .medal.bronze { background: #f6e5d8; color: #6e3d1a; } .medal.bronze i { background: #b8743f; }
+      .medal.host { background: #e6edf5; color: var(--navy-2); } .medal.host i { background: var(--navy-3); }
+      .state { grid-column: 1 / -1; text-align: center; padding: 56px 16px; color: var(--muted); }
+      .state strong { display: block; font: 700 20px var(--serif); color: var(--navy); margin-bottom: 4px; }
+      .spin { width: 30px; height: 30px; border: 3px solid var(--line); border-top-color: var(--amber); border-radius: 50%;
+        margin: 0 auto 12px; animation: spin .9s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+    <section class="grid" id="grid" aria-live="polite">
+      <div class="state"><div class="spin"></div>Sedang memuatkan aktiviti…</div>
     </section>
 
-    <section class="panel" aria-label="Tapis rekod">
-      <div class="filters">
-        <div class="field search">
-          <label for="fCari">Cari program atau penganjur</label>
-          <input type="search" id="fCari" placeholder="Contoh: Beaver, PPKOM">
-        </div>
-        <div class="field">
-          <label for="fTahun">Tahun</label>
-          <select id="fTahun"><option value="">Semua tahun</option></select>
-        </div>
-        <div class="field">
-          <label for="fKategori">Kategori</label>
-          <select id="fKategori"><option value="">Semua</option></select>
-        </div>
-        <div class="field">
-          <label for="fPeringkat">Peringkat</label>
-          <select id="fPeringkat"><option value="">Semua</option></select>
-        </div>
-        <div class="field">
-          <label for="fPencapaian">Pencapaian</label>
-          <select id="fPencapaian"><option value="">Semua</option></select>
-        </div>
-        <div class="field">
-          <label for="fMula">Dari tarikh</label>
-          <input type="date" id="fMula">
-        </div>
-        <div class="field">
-          <label for="fAkhir">Hingga tarikh</label>
-          <input type="date" id="fAkhir">
-        </div>
-      </div>
-      <div class="filter-foot">
-        <span id="count">Sedang memuatkan…</span>
-        <button class="linkbtn" onclick="resetFilters()">Kosongkan penapis</button>
-      </div>
-    </section>
-
-    <section class="list">
-      <h2>Senarai aktiviti</h2>
-      <div class="panel table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th><th>Tarikh</th><th>Program / aktiviti</th><th>Kategori</th>
-              <th>Penganjur</th><th>Peringkat</th><th>Pencapaian</th>
-            </tr>
-          </thead>
-          <tbody id="rows">
-            <tr><td colspan="7"><div class="state"><div class="spinner"></div>Sedang memuatkan rekod…</div></td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="charts">
-      <h2>Gambaran keseluruhan</h2>
-      <div class="chart-grid">
-        <div class="panel chart-card"><h3>Mengikut kategori</h3><div class="chart-box"><canvas id="cKategori"></canvas></div></div>
-        <div class="panel chart-card"><h3>Mengikut peringkat</h3><div class="chart-box"><canvas id="cPeringkat"></canvas></div></div>
-        <div class="panel chart-card"><h3>Mengikut pencapaian</h3><div class="chart-box"><canvas id="cPencapaian"></canvas></div></div>
+    <!-- ===== Ringkasan ===== -->
+    <style>
+      .sum { margin: 44px 0 10px; }
+      .sum h2 { font: 700 24px/1.2 var(--serif); color: var(--navy); margin: 0 0 16px; }
+      .sum-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; }
+      .box { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+      .box h3 { margin: 0 0 12px; font: 700 16px var(--serif); color: var(--navy); }
+      .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; margin-bottom: 10px; font-size: 14px; }
+      .bar .lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .bar .v { font-weight: 600; color: var(--navy); }
+      .bar .track { grid-column: 1 / -1; height: 8px; background: #efe9dc; border-radius: 99px; overflow: hidden; }
+      .bar .fill { height: 100%; border-radius: 99px; }
+    </style>
+    <section class="sum" id="sum" hidden>
+      <h2 id="sumTitle">Ringkasan</h2>
+      <div class="sum-grid">
+        <div class="box"><h3>Mengikut kategori</h3><div id="bKat"></div></div>
+        <div class="box"><h3>Mengikut peringkat</h3><div id="bPer"></div></div>
+        <div class="box"><h3>Mengikut pencapaian</h3><div id="bPen"></div></div>
       </div>
     </section>
   </main>
 
+  <!-- ===== Footer ===== -->
+  <style>
+    footer { text-align: center; padding: 44px 16px 46px; color: var(--muted); font-size: 13.5px; }
+    footer img { width: 42px; display: block; margin: 0 auto 8px; }
+    footer strong { display: block; color: var(--navy); font-size: 14.5px; }
+  </style>
   <footer>
     <img src="https://kmb-digital.github.io/assets/logo-kmb-256.png"
          onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/kmb-digital/assets/main/logo-kmb-256.png'"
          alt="Logo Kolej MARA Banting">
     Developed by
     <strong>Digitalization in Teaching &amp; Learning Unit</strong>
+    for KMB Ko-Q Unit
   </footer>
 
-  <!-- Borang hantar laporan -->
-  <div class="overlay" id="formOverlay" role="dialog" aria-modal="true" aria-labelledby="formTitle">
-    <div class="sheet">
-      <div class="sheet-head">
-        <div>
-          <h2 id="formTitle">Hantar laporan aktiviti</h2>
-          <p>Satu laporan untuk setiap program atau pertandingan.</p>
-        </div>
-        <button class="x" onclick="closeForm()" aria-label="Tutup">&times;</button>
-      </div>
-      <form id="reportForm" onsubmit="submitReport(event)">
-        <div class="field full">
-          <label for="inNama">Nama program / aktiviti</label>
-          <input type="text" id="inNama" placeholder="Contoh: Kejohanan Catur MSSD" required>
-        </div>
-        <div class="field">
-          <label for="inTarikh">Tarikh</label>
-          <input type="date" id="inTarikh" required>
-        </div>
-        <div class="field">
-          <label for="inKategori">Kategori</label>
-          <input type="text" id="inKategori" list="dlKategori" placeholder="Pilih atau taip" required>
-          <datalist id="dlKategori"></datalist>
-        </div>
-        <div class="field">
-          <label for="inPenganjur">Penganjur</label>
-          <input type="text" id="inPenganjur" placeholder="Contoh: KMB, MARA, luar" required>
-        </div>
-        <div class="field">
-          <label for="inPeringkat">Peringkat penyertaan</label>
-          <input type="text" id="inPeringkat" list="dlPeringkat" placeholder="Contoh: Kebangsaan" required>
-          <datalist id="dlPeringkat"></datalist>
-        </div>
-        <div class="field full">
-          <label for="inPencapaian">Pencapaian</label>
-          <input type="text" id="inPencapaian" list="dlPencapaian" placeholder="Contoh: Pingat Emas, Penyertaan" required>
-          <datalist id="dlPencapaian"></datalist>
-          <div class="hint">Pilih dari senarai supaya carta kekal kemas, atau taip jika tiada.</div>
-        </div>
-        <div class="msg" id="formMsg" role="status"></div>
-        <div class="sheet-actions">
-          <button type="button" class="btn btn-plain" onclick="closeForm()">Batal</button>
-          <button type="submit" class="btn btn-navy" id="btnSave">Hantar laporan</button>
-        </div>
-      </form>
-    </div>
+  <!-- ===== Panel butiran ===== -->
+  <style>
+    .ov { position: fixed; inset: 0; background: rgba(12,20,32,.6); z-index: 50; display: flex;
+      justify-content: center; align-items: flex-start; padding: 32px 16px; overflow-y: auto; }
+    .panel { background: var(--paper); width: 100%; max-width: 860px; border-radius: 18px; overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,.3); animation: rise .22s ease-out; position: relative; }
+    @keyframes rise { from { transform: translateY(18px); opacity: 0; } }
+    .x { position: absolute; top: 12px; right: 12px; z-index: 3; width: 44px; height: 44px; border-radius: 50%;
+      border: 0; background: rgba(255,253,248,.95); font-size: 26px; line-height: 1; cursor: pointer; color: var(--ink);
+      box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+    .gal { position: relative; background: #0f1a29; }
+    .strip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .strip::-webkit-scrollbar { display: none; }
+    .slide { flex: 0 0 100%; scroll-snap-align: center; aspect-ratio: 16 / 10; display: grid; place-items: center; }
+    .slide img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .slide .fail { color: #b9c6d6; text-align: center; padding: 20px; font-size: 14px; }
+    .slide .fail a { color: #f0c36d; font-weight: 600; }
+    .nav { position: absolute; top: 50%; translate: 0 -50%; width: 44px; height: 44px; border-radius: 50%; border: 0;
+      background: rgba(255,253,248,.9); cursor: pointer; display: grid; place-items: center; }
+    .nav svg { width: 20px; height: 20px; }
+    .nav.prev { left: 12px; } .nav.next { right: 12px; }
+    .dots { position: absolute; bottom: 12px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; }
+    .dots span { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.4); }
+    .dots span.on { background: #fff; }
+    .pbody { padding: 24px 28px 30px; }
+    .pbody .date { font-size: 14px; }
+    .pbody h2 { font: 700 clamp(22px, 3.2vw, 30px)/1.2 var(--serif); color: var(--navy); margin: 6px 0 12px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .tag { display: inline-block; font-size: 13px; padding: 4px 11px; border-radius: 999px; background: #eef2f7; color: var(--navy-2); }
+    .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px 24px;
+      padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 0 0 20px; }
+    .facts dt { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .facts dd { margin: 2px 0 0; }
+    .prose h4 { font: 700 16px var(--serif); color: var(--navy); margin: 18px 0 6px; }
+    .prose p, .prose ol { margin: 0; max-width: 68ch; line-height: 1.65; white-space: pre-line; }
+    .prose ol { padding-left: 20px; white-space: normal; }
+    @media (max-width: 640px) {
+      .ov { padding: 0; }
+      .panel { border-radius: 0; min-height: 100%; }
+      .pbody { padding: 20px 18px 28px; }
+      .facts { grid-template-columns: 1fr 1fr; }
+      .nav { display: none; }
+    }
+  </style>
+  <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="pTitle" hidden>
+    <article class="panel" id="panel"></article>
   </div>
 
-  <div class="toast" id="toast" role="status"></div>
-
   <script>
-    /* ====== TETAPAN: tampal URL web app Apps Script di sini ====== */
+  {
+    /* ====== TETAPAN ====== */
     const API_URL = 'https://script.google.com/macros/s/AKfycby0cCfVDxdZ4Tyxcm62P9F0VGwrQB0xpNb7E_kth4nIIMzKPW8y7ek-pjUfB5-hfVXPcg/exec';
-    /* ============================================================== */
+    /* ===================== */
 
     const DEMO = !/^https:\/\/script\.google\.com\//.test(API_URL) || new URLSearchParams(location.search).has('demo');
-    let allData = [];
-    const charts = {};
-
     const $ = id => document.getElementById(id);
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const BULAN = ['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
+    const thumb = (id, w) => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w}`;
+    const driveLink = id => `https://drive.google.com/file/d/${encodeURIComponent(id)}/view`;
+    const ICON_IMG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>';
 
-    /* ---------- API ---------- */
-    async function apiList() {
-      if (DEMO) return demoData();
-      const res = await fetch(API_URL + '?action=list');
-      const j = await res.json();
-      if (!j.success) throw new Error(j.message || 'Gagal memuatkan rekod.');
-      return j.data;
-    }
-    async function apiAdd(payload) {
-      if (DEMO) {
-        const d = new Date(payload.tarikh);
-        allData.unshift({ ...payload, isoDate: payload.tarikh,
-          tarikh: d.toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' }) });
-        return { success: true, data: allData };
-      }
-      const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'add', ...payload }) });
-      return res.json();
-    }
+    let all = [];
+    const st = { year: '', cat: '', per: '', pen: '', q: '' };
 
-    async function load() {
-      try {
-        allData = await apiList() || [];
-        fillYears(false);
-        refreshOptions();
-        applyFilters();
-      } catch (err) {
-        $('count').textContent = 'Rekod tidak dapat dimuatkan';
-        $('rows').innerHTML = `<tr><td colspan="7"><div class="state"><strong>Rekod tidak dapat dimuatkan</strong>
-          Semak sambungan internet, kemudian muat semula halaman. (${esc(err.message)})</div></td></tr>`;
-      }
-    }
+    // Buang service worker versi lama (jika pernah dipasang)
+    if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
 
-    /* ---------- Penapis ---------- */
-    function uniq(key) { return [...new Set(allData.map(r => r[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ms')); }
-    function fill(selId, dlId, key) {
-      const sel = $(selId), cur = sel.value, vals = uniq(key);
-      sel.innerHTML = '<option value="">Semua</option>' + vals.map(v => `<option>${esc(v)}</option>`).join('');
-      sel.value = vals.includes(cur) ? cur : '';
-      $(dlId).innerHTML = vals.map(v => `<option value="${esc(v)}">`).join('');
-    }
+    /* ---------- Bantuan ---------- */
     const yearOf = r => (r.isoDate || '').slice(0, 4);
-    function defaultYear() {
-      const ys = [...new Set(allData.map(yearOf).filter(Boolean))].sort().reverse();
-      const now = String(new Date().getFullYear());
-      return ys.includes(now) ? now : (ys[0] || '');
+    function fmt(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-').map(Number);
+      return `${d} ${BULAN[m - 1]} ${y}`;
     }
-    function fillYears(keepCurrent) {
-      const sel = $('fTahun'), cur = sel.value;
-      const ys = [...new Set(allData.map(yearOf).filter(Boolean))].sort().reverse();
-      sel.innerHTML = '<option value="">Semua tahun</option>' + ys.map(y => `<option>${esc(y)}</option>`).join('');
-      sel.value = keepCurrent && (cur === '' || ys.includes(cur)) ? cur : defaultYear();
+    function range(r) {
+      if (!r.isoDate) return '';
+      if (!r.isoEnd || r.isoEnd === r.isoDate) return fmt(r.isoDate);
+      const [y1, m1, d1] = r.isoDate.split('-').map(Number);
+      const [y2, m2, d2] = r.isoEnd.split('-').map(Number);
+      if (y1 === y2 && m1 === m2) return `${d1}–${d2} ${BULAN[m1 - 1]} ${y1}`;
+      if (y1 === y2) return `${d1} ${BULAN[m1 - 1]} – ${d2} ${BULAN[m2 - 1]} ${y1}`;
+      return `${fmt(r.isoDate)} – ${fmt(r.isoEnd)}`;
     }
-    function refreshOptions() {
-      fill('fKategori', 'dlKategori', 'kategori');
-      fill('fPeringkat', 'dlPeringkat', 'peringkat');
-      fill('fPencapaian', 'dlPencapaian', 'pencapaian');
-    }
-    function resetFilters() {
-      ['fCari','fKategori','fPeringkat','fPencapaian','fMula','fAkhir'].forEach(id => $(id).value = '');
-      $('fTahun').value = defaultYear();
-      applyFilters();
-    }
-    function applyFilters() {
-      const q = $('fCari').value.trim().toLowerCase();
-      const kat = $('fKategori').value, per = $('fPeringkat').value, pen = $('fPencapaian').value;
-      const start = $('fMula').value, end = $('fAkhir').value, yr = $('fTahun').value;
-      const rows = allData.filter(r => {
-        if (q && !(`${r.nama} ${r.penganjur}`.toLowerCase().includes(q))) return false;
-        if (yr && yearOf(r) !== yr) return false;
-        if (kat && r.kategori !== kat) return false;
-        if (per && r.peringkat !== per) return false;
-        if (pen && r.pencapaian !== pen) return false;
-        if (start && r.isoDate && r.isoDate < start) return false;
-        if (end && r.isoDate && r.isoDate > end) return false;
-        return true;
-      });
-      renderSummary(rows);
-      renderTable(rows);
-      bar('cKategori', countBy(rows, 'kategori'), '#1f3a5c');
-      bar('cPeringkat', countBy(rows, 'peringkat'), '#c98a2b');
-      bar('cPencapaian', countBy(rows, 'pencapaian'), '#a9502b');
-    }
-
-    /* ---------- Paparan ---------- */
-    function medalClass(t) {
+    const tidy = s => String(s || '').replace(/\s+/g, ' ').trim();
+    function medal(t) {
       const s = (t || '').toLowerCase();
       if (/perak|naib|kedua|silver/.test(s)) return 'silver';
       if (/gangsa|ketiga|bronze/.test(s)) return 'bronze';
-      if (/emas|johan|juara|pertama|gold|platinum|anugerah/.test(s)) return 'gold';
+      if (/emas|johan|juara|pertama|gold|platinum/.test(s)) return 'gold';
+      if (/penganjur/.test(s)) return 'host';
       return '';
     }
-    function renderSummary(rows) {
-      const yr = $('fTahun').value;
-      $('sTotal').textContent = rows.length;
-      $('sTotalLbl').textContent = yr ? 'aktiviti pada ' + yr : 'aktiviti (semua tahun)';
-      $('sTinggi').textContent = rows.filter(r => /kebangsaan|antarabangsa|national|international/i.test(r.peringkat || '')).length;
-      $('sMedal').textContent = rows.filter(r => medalClass(r.pencapaian)).length;
-      $('sKat').textContent = new Set(rows.map(r => r.kategori).filter(Boolean)).size;
-    }
-    function renderTable(rows) {
-      $('count').textContent = rows.length === allData.length
-        ? `${allData.length} rekod`
-        : `${rows.length} daripada ${allData.length} rekod`;
-      if (!allData.length) {
-        $('rows').innerHTML = `<tr><td colspan="7"><div class="state"><strong>Tiada rekod lagi</strong>
-          Tekan “Hantar laporan” untuk merekod aktiviti pertama.</div></td></tr>`;
-        return;
-      }
-      if (!rows.length) {
-        $('rows').innerHTML = `<tr><td colspan="7"><div class="state"><strong>Tiada rekod sepadan</strong>
-          Cuba ubah atau kosongkan penapis.</div></td></tr>`;
-        return;
-      }
-      $('rows').innerHTML = rows.map((r, i) => `
-        <tr>
-          <td class="num">${i + 1}</td>
-          <td class="date">${esc(r.tarikh)}</td>
-          <td class="name">${esc(r.nama)}</td>
-          <td class="cat">${r.kategori ? `<span class="tag">${esc(r.kategori)}</span>` : ''}</td>
-          <td class="org">${esc(r.penganjur)}</td>
-          <td class="lvl">${r.peringkat ? `<span class="tag">${esc(r.peringkat)}</span>` : ''}</td>
-          <td class="ach">${r.pencapaian ? `<span class="medal-chip ${medalClass(r.pencapaian)}"><i></i>${esc(r.pencapaian)}</span>` : ''}</td>
-        </tr>`).join('');
-    }
-    function countBy(rows, key) {
-      const c = {};
-      rows.forEach(r => { const v = r[key] || 'Lain-lain'; c[v] = (c[v] || 0) + 1; });
-      return Object.entries(c).sort((a, b) => b[1] - a[1]);
-    }
-    function bar(id, entries, color) {
-      if (!window.Chart) return;
-      if (charts[id]) charts[id].destroy();
-      charts[id] = new Chart($(id), {
-        type: 'bar',
-        data: { labels: entries.map(e => e[0]), datasets: [{ data: entries.map(e => e[1]), backgroundColor: color, borderRadius: 4, maxBarThickness: 26 }] },
-        options: {
-          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.raw} aktiviti` } } },
-          scales: {
-            x: { beginAtZero: true, ticks: { stepSize: 1, precision: 0, color: '#5f6b78' }, grid: { color: '#eee6d6' } },
-            y: { ticks: { color: '#1d2733', font: { size: 12 } }, grid: { display: false } }
-          }
+    const isWin = t => ['gold', 'silver', 'bronze'].includes(medal(t));
+    const medalChip = t => t ? `<span class="medal ${medal(t)}"><i></i>${esc(tidy(t))}</span>` : '';
+
+    /* ---------- Muat data ---------- */
+    async function load() {
+      try {
+        if (DEMO) { all = demoData(); $('demoBar').hidden = false; }
+        else {
+          const res = await fetch(API_URL + '?action=list');
+          const j = await res.json();
+          if (!j.success) throw new Error(j.message || 'Gagal memuatkan rekod.');
+          all = j.data || [];
+          if (j.formUrl) { $('btnSend').href = j.formUrl; $('btnSend').hidden = false; }
         }
+        const ys = years();
+        const now = String(new Date().getFullYear());
+        st.year = ys.includes(now) ? now : (ys[0] || '');
+        render();
+      } catch (err) {
+        $('figs').innerHTML = '';
+        $('grid').innerHTML = `<div class="state"><strong>Aktiviti tidak dapat dimuatkan</strong>
+          Semak sambungan internet, kemudian muat semula halaman.<br><small>${esc(err.message)}</small></div>`;
+      }
+    }
+    const years = () => [...new Set(all.map(yearOf).filter(Boolean))].sort().reverse();
+
+    /* ---------- Paparan ---------- */
+    function inYear() { return all.filter(r => !st.year || yearOf(r) === st.year); }
+    function filtered() {
+      const q = st.q.toLowerCase();
+      return inYear().filter(r => {
+        if (st.cat && r.kategori !== st.cat) return false;
+        if (st.per && r.peringkat !== st.per) return false;
+        if (st.pen && r.pencapaian !== st.pen) return false;
+        if (q) {
+          const hay = [r.nama, r.penganjur, r.kategori, ...(r.butiran || []).map(b => b.v)].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
       });
     }
 
-    /* ---------- Borang ---------- */
-    function openForm() {
-      $('formMsg').textContent = ''; $('formMsg').className = 'msg';
-      if (!$('inTarikh').value) $('inTarikh').value = new Date().toISOString().slice(0, 10);
-      $('formOverlay').classList.add('open');
-      setTimeout(() => $('inNama').focus(), 50);
-    }
-    function closeForm() { $('formOverlay').classList.remove('open'); }
-    $('formOverlay').addEventListener('click', e => { if (e.target.id === 'formOverlay') closeForm(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeForm(); });
+    function render() {
+      // Tab tahun
+      $('years').innerHTML = years().map(y =>
+        `<button role="tab" aria-selected="${st.year === y}" data-y="${y}">${y}</button>`).join('') +
+        `<button role="tab" class="all" aria-selected="${st.year === ''}" data-y="">Semua tahun</button>`;
 
-    async function submitReport(e) {
-      e.preventDefault();
-      const btn = $('btnSave'), msg = $('formMsg');
-      const payload = {
-        tarikh: $('inTarikh').value, nama: $('inNama').value.trim(), kategori: $('inKategori').value.trim(),
-        penganjur: $('inPenganjur').value.trim(), peringkat: $('inPeringkat').value.trim(),
-        pencapaian: $('inPencapaian').value.trim()
-      };
-      btn.disabled = true; btn.textContent = 'Sedang menghantar…'; msg.className = 'msg'; msg.textContent = '';
-      try {
-        const res = await apiAdd(payload);
-        if (!res.success) throw new Error(res.message || 'Laporan tidak dapat dihantar.');
-        allData = res.data || allData;
-        fillYears(true); refreshOptions(); applyFilters();
-        $('reportForm').reset();
-        closeForm();
-        toast('Laporan dihantar');
-      } catch (err) {
-        msg.className = 'msg err';
-        msg.textContent = 'Laporan belum dihantar: ' + err.message + ' Cuba sekali lagi.';
-      } finally {
-        btn.disabled = false; btn.textContent = 'Hantar laporan';
+      const base = inYear();
+      // Kategori (dengan bilangan)
+      const cats = count(base, 'kategori');
+      if (st.cat && !cats.some(c => c[0] === st.cat)) st.cat = '';
+      $('cats').innerHTML = `<button aria-pressed="${!st.cat}" data-c="">Semua kategori<small>${base.length}</small></button>` +
+        cats.map(([k, n]) => `<button aria-pressed="${st.cat === k}" data-c="${esc(k)}">${esc(title(k))}<small>${n}</small></button>`).join('');
+
+      fillSelect('fPeringkat', base, 'peringkat', 'Peringkat', 'per');
+      fillSelect('fPencapaian', base, 'pencapaian', 'Pencapaian', 'pen');
+
+      const rows = filtered();
+      figs(rows);
+      cards(rows);
+      summary(rows);
+      const active = st.cat || st.per || st.pen || st.q;
+      $('btnClear').hidden = !active;
+      $('count').textContent = active ? `${rows.length} daripada ${base.length} aktiviti` : '';
+    }
+
+    function title(s) {
+      const t = tidy(s);
+      if (t !== t.toUpperCase()) return t;
+      return t.split(/(\s+|\/|\(|\))/).map(w => /^[A-Z]{2,3}$/.test(w) && !['DAN', 'DI', 'KE'].includes(w)
+        ? w : w.charAt(0) + w.slice(1).toLowerCase()).join('');
+    }
+    function fillSelect(id, rows, key, label, stKey) {
+      const vals = [...new Set(rows.map(r => r[key]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ms'));
+      if (st[stKey] && !vals.includes(st[stKey])) st[stKey] = '';
+      const el = $(id);
+      el.innerHTML = `<option value="">${label}</option>` + vals.map(v => `<option value="${esc(v)}">${esc(tidy(v))}</option>`).join('');
+      el.value = st[stKey];
+      el.classList.toggle('on', !!st[stKey]);
+    }
+    function count(rows, key) {
+      const c = {};
+      rows.forEach(r => { const v = r[key] || 'Tiada maklumat'; c[v] = (c[v] || 0) + 1; });
+      return Object.entries(c).sort((a, b) => b[1] - a[1]);
+    }
+
+    function figs(rows) {
+      const tinggi = rows.filter(r => /kebangsaan|antarabangsa/i.test(r.peringkat || '')).length;
+      const menang = rows.filter(r => isWin(r.pencapaian)).length;
+      const gmb = rows.reduce((s, r) => s + (r.gambar || []).length, 0);
+      $('figs').innerHTML = `
+        <div class="fig"><b>${rows.length}</b><span>aktiviti</span></div>
+        <div class="fig"><b>${tinggi}</b><span>peringkat kebangsaan / antarabangsa</span></div>
+        <div class="fig win"><b>${menang}</b><span>kemenangan (tempat 1–3)</span></div>
+        <div class="fig"><b>${gmb}</b><span>gambar</span></div>`;
+    }
+
+    function cards(rows) {
+      if (!all.length) {
+        $('grid').innerHTML = `<div class="state"><strong>Tiada aktiviti lagi</strong>Tekan “Hantar laporan” untuk merekod aktiviti pertama.</div>`;
+        return;
+      }
+      if (!rows.length) {
+        $('grid').innerHTML = `<div class="state"><strong>Tiada aktiviti sepadan</strong>Cuba kata carian lain, atau tekan “Kosongkan”.</div>`;
+        return;
+      }
+      $('grid').innerHTML = rows.map(r => {
+        const g = r.gambar || [];
+        const i = all.indexOf(r);
+        const img = g.length
+          ? `<img src="${thumb(g[0], 640)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'none',innerHTML:window.__ICON}))">`
+          : `<div class="none">${ICON_IMG}</div>`;
+        return `<button class="card" data-i="${i}">
+          <div class="ph">${img}
+            ${r.peringkat ? `<span class="lvl">${esc(tidy(r.peringkat))}</span>` : ''}
+            ${g.length ? `<span class="n">${ICON_IMG}${g.length}</span>` : ''}
+          </div>
+          <div class="body">
+            <span class="date">${esc(range(r))}</span>
+            <h3>${esc(tidy(r.nama) || 'Aktiviti tanpa nama')}</h3>
+            <span class="cat">${esc(title(r.kategori))}</span>
+            <div class="foot">${medalChip(r.pencapaian)}</div>
+          </div>
+        </button>`;
+      }).join('');
+    }
+    window.__ICON = ICON_IMG;
+
+    function summary(rows) {
+      $('sum').hidden = !rows.length;
+      $('sumTitle').textContent = st.year ? `Ringkasan ${st.year}` : 'Ringkasan semua tahun';
+      bars('bKat', count(rows, 'kategori'), 'var(--navy-2)', true);
+      bars('bPer', count(rows, 'peringkat'), 'var(--amber)');
+      bars('bPen', count(rows, 'pencapaian'), 'var(--terracotta)');
+    }
+    function bars(id, entries, color, cap) {
+      const max = Math.max(1, ...entries.map(e => e[1]));
+      $(id).innerHTML = entries.map(([k, n]) => `<div class="bar">
+          <span class="lbl" title="${esc(tidy(k))}">${esc(cap ? title(k) : tidy(k))}</span><span class="v">${n}</span>
+          <div class="track"><div class="fill" style="width:${(n / max * 100).toFixed(1)}%;background:${color}"></div></div>
+        </div>`).join('');
+    }
+
+    /* ---------- Panel butiran ---------- */
+    let lastFocus = null;
+    function openDetail(i) {
+      const r = all[i]; if (!r) return;
+      lastFocus = document.activeElement;
+      const g = r.gambar || [];
+      const b = r.butiran || [];
+      const get = k => b.filter(x => x.k.toLowerCase().startsWith(k));
+      const used = new Set();
+      const take = k => { const xs = get(k); xs.forEach(x => used.add(x)); return xs; };
+
+      const masa = [...take('masa mula'), ...take('masa tamat')].map(x => x.v).join(' – ');
+      const factKeys = ['tempat', 'penganjur', 'kerjasama', 'perasmi', 'senarai jemputan', 'bilangan peserta', 'kumpulan sasaran', 'perbelanjaan', 'disediakan oleh'];
+      const facts = [];
+      if (range(r)) facts.push(['Tarikh', range(r)]);
+      if (masa) facts.push(['Masa', masa]);
+      facts.push(...(r.penganjur ? [['Penganjur', r.penganjur]] : []));
+      factKeys.forEach(k => take(k).forEach(x => { if (k !== 'penganjur') facts.push([x.k.replace(/:$/, ''), x.v]); }));
+      const objektif = take('objektif').map(x => x.v);
+      const impak = take('impak').map(x => x.v);
+      const huraian = take('huraian').map(x => x.v);
+      const lain = b.filter(x => !used.has(x));
+
+      const slides = g.map((id, n) => `<div class="slide">
+          <img src="${thumb(id, 1400)}" alt="Gambar ${n + 1}" loading="${n ? 'lazy' : 'eager'}" referrerpolicy="no-referrer"
+            onerror="this.parentNode.innerHTML='<div class=fail>Gambar ini belum dikongsi untuk paparan umum.<br><a href=&quot;${driveLink(id)}&quot; target=_blank rel=noopener>Buka di Google Drive</a></div>'">
+        </div>`).join('');
+
+      $('panel').innerHTML = `
+        <button class="x" id="pClose" aria-label="Tutup">&times;</button>
+        ${g.length ? `<div class="gal">
+          <div class="strip" id="strip">${slides}</div>
+          ${g.length > 1 ? `<button class="nav prev" id="pPrev" aria-label="Gambar sebelum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button class="nav next" id="pNext" aria-label="Gambar seterusnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg></button>
+          <div class="dots" id="dots">${g.map((_, n) => `<span class="${n ? '' : 'on'}"></span>`).join('')}</div>` : ''}
+        </div>` : ''}
+        <div class="pbody">
+          <span class="date">${esc(title(r.kategori))}</span>
+          <h2 id="pTitle">${esc(tidy(r.nama) || 'Aktiviti tanpa nama')}</h2>
+          <div class="chips">
+            ${r.peringkat ? `<span class="tag">${esc(tidy(r.peringkat))}</span>` : ''}
+            ${medalChip(r.pencapaian)}
+          </div>
+          <dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+          <div class="prose">
+            ${huraian.length ? `<h4>Huraian program</h4>${huraian.map(v => `<p>${esc(v)}</p>`).join('')}` : ''}
+            ${objektif.length ? `<h4>Objektif</h4><ol>${objektif.map(v => `<li>${esc(v)}</li>`).join('')}</ol>` : ''}
+            ${impak.length ? `<h4>Impak</h4>${impak.map(v => `<p>${esc(v)}</p>`).join('')}` : ''}
+            ${lain.map(x => `<h4>${esc(x.k.replace(/:$/, ''))}</h4><p>${esc(x.v)}</p>`).join('')}
+          </div>
+        </div>`;
+      $('ov').hidden = false;
+      document.body.style.overflow = 'hidden';
+      $('ov').scrollTop = 0;
+      $('pClose').focus();
+      $('pClose').onclick = closeDetail;
+
+      const strip = $('strip');
+      if (strip && g.length > 1) {
+        const go = d => strip.scrollBy({ left: d * strip.clientWidth, behavior: 'smooth' });
+        $('pPrev').onclick = () => go(-1);
+        $('pNext').onclick = () => go(1);
+        strip.addEventListener('scroll', () => {
+          const n = Math.round(strip.scrollLeft / strip.clientWidth);
+          [...$('dots').children].forEach((d, k) => d.classList.toggle('on', k === n));
+        }, { passive: true });
       }
     }
-    function toast(t) {
-      const el = $('toast'); el.textContent = t; el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 2600);
+    function closeDetail() {
+      $('ov').hidden = true;
+      document.body.style.overflow = '';
+      lastFocus?.focus?.();
     }
 
-    ['fCari'].forEach(id => $(id).addEventListener('input', applyFilters));
-    ['fTahun','fKategori','fPeringkat','fPencapaian','fMula','fAkhir'].forEach(id => $(id).addEventListener('change', applyFilters));
-
-    /* ---------- Pasang di skrin utama ---------- */
-    let deferredPrompt = null;
-    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-    window.addEventListener('beforeinstallprompt', e => {
-      e.preventDefault(); deferredPrompt = e;
-      if (!standalone) $('btnInstall').hidden = false;
+    /* ---------- Peristiwa ---------- */
+    $('years').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      st.year = b.dataset.y; render();
     });
-    $('btnInstall').addEventListener('click', async () => {
-      if (deferredPrompt) {
-        deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; $('btnInstall').hidden = true;
-      } else { $('iosTip').classList.toggle('show'); }
+    $('cats').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      st.cat = b.dataset.c; render();
     });
-    window.addEventListener('appinstalled', () => { $('btnInstall').hidden = true; });
-    if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !standalone) $('btnInstall').hidden = false;
-    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+    $('fPeringkat').addEventListener('change', e => { st.per = e.target.value; render(); });
+    $('fPencapaian').addEventListener('change', e => { st.pen = e.target.value; render(); });
+    $('q').addEventListener('input', e => { st.q = e.target.value.trim(); render(); });
+    $('btnClear').addEventListener('click', () => { st.cat = st.per = st.pen = st.q = ''; $('q').value = ''; render(); });
+    $('grid').addEventListener('click', e => {
+      const c = e.target.closest('.card'); if (c) openDetail(+c.dataset.i);
+    });
+    $('ov').addEventListener('click', e => { if (e.target.id === 'ov') closeDetail(); });
+    document.addEventListener('keydown', e => {
+      if ($('ov').hidden) return;
+      if (e.key === 'Escape') closeDetail();
+      if (e.key === 'ArrowRight') $('pNext')?.click();
+      if (e.key === 'ArrowLeft') $('pPrev')?.click();
+    });
 
     /* ---------- Data contoh (mod demo sahaja) ---------- */
     function demoData() {
-      const rows = [
-        ['2026-11-21','Pertandingan Contoh Robotik','Sains & Teknologi','Penganjur Contoh A','Kebangsaan','Pingat Emas'],
-        ['2026-10-30','Kejohanan Contoh Debat','Bahasa','Penganjur Contoh B','Negeri','Naib Johan'],
-        ['2026-10-12','Cabaran Contoh Pengaturcaraan','Sains & Teknologi','Penganjur Contoh C','Antarabangsa','Pingat Gangsa'],
-        ['2026-09-18','Karnival Contoh Sukan','Sukan','KMB','Kolej','Johan'],
-        ['2026-08-22','Forum Contoh Kepimpinan','Kepimpinan','Penganjur Contoh D','Kebangsaan','Penyertaan'],
-        ['2026-07-05','Pertandingan Contoh Inovasi','Inovasi','Penganjur Contoh E','Kebangsaan','Pingat Perak'],
-        ['2026-05-14','Program Contoh Khidmat Komuniti','Kemasyarakatan','KMB','Daerah','Penyertaan'],
-        ['2026-03-08','Kuiz Contoh Sains','Sains & Teknologi','Penganjur Contoh F','Negeri','Tempat Ketiga'],
-        ['2025-11-20','Pertandingan Contoh Syarahan','Bahasa','Penganjur Contoh G','Zon','Penyertaan']
+      const D = (s, e, nama, kat, per, pen, n) => ({ isoDate: s, isoEnd: e, nama, kategori: kat, penganjur: 'Penganjur Contoh',
+        peringkat: per, pencapaian: pen, gambar: Array(n).fill(0).map((_, k) => 'demo' + k),
+        butiran: [{ k: 'Tempat', v: 'Lokasi Contoh' }, { k: 'Bilangan peserta', v: '40' }, { k: 'Objektif 1', v: 'Objektif contoh pertama.' },
+          { k: 'Huraian Program', v: 'Huraian contoh program ini.' }, { k: 'Disediakan oleh:', v: 'Unit Contoh' }] });
+      return [
+        D('2026-04-07', '2026-04-09', 'Pertandingan Contoh Inovasi', 'ANJURAN BPT', 'Antarabangsa', 'Tempat Pertama  / Johan', 4),
+        D('2026-03-02', '2026-03-06', 'Olimpiad Contoh Sains', 'AKADEMIK', 'Kebangsaan', 'Tempat Kedua / Naib Johan', 3),
+        D('2026-01-17', '2026-01-17', 'Program Contoh Khidmat Komuniti', 'KHIDMAT MASYARAKAT / SOSIAL', 'Daerah / Komuniti / NGO', 'Penyertaan', 3),
+        D('2026-01-24', '2026-01-24', 'Saringan Contoh Olimpiad', 'AKADEMIK', 'Kebangsaan', 'Tempat Ketiga', 0),
+        D('2025-10-16', '2025-10-19', 'Kejohanan Contoh Sukan', 'SUKAN / BUDAYA / KOKURIKULUM', 'Kebangsaan', 'Tempat Ke 6-10', 2),
+        D('2025-04-15', '2025-04-15', 'Hari Terbuka Contoh', 'KEUSAHAWANAN', 'KMB (kolej / dalaman)', 'Penganjuran', 3)
       ];
-      return rows.map(r => ({ isoDate: r[0], tarikh: new Date(r[0]).toLocaleDateString('ms-MY', { day:'numeric', month:'short', year:'numeric' }),
-        nama: r[1], kategori: r[2], penganjur: r[3], peringkat: r[4], pencapaian: r[5] }));
     }
 
-    if (DEMO) $('demoBar').hidden = false;
     load();
+  }
   </script>
 </body>
 </html>
