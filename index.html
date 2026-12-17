@@ -97,7 +97,7 @@
     /* ---------- Penapis ---------- */
     .panel { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); }
     .filters { padding: 16px; display: grid; gap: 12px;
-      grid-template-columns: 2fr repeat(3, 1fr) 1fr 1fr; align-items: end; }
+      grid-template-columns: 1.8fr 0.8fr repeat(3, 1fr) 1fr 1fr; align-items: end; }
     .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
     .field input, .field select {
       width: 100%; min-height: 42px; padding: 8px 11px; border: 1px solid var(--line);
@@ -204,7 +204,7 @@
       .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
       .stat b { font-size: 26px; }
       .filters { grid-template-columns: 1fr 1fr; }
-      .filters .search, .filters .wide { grid-column: 1 / -1; }
+      .filters .search { grid-column: 1 / -1; }
       .sheet form { grid-template-columns: 1fr; }
 
       /* Jadual jadi kad */
@@ -258,8 +258,8 @@
     </div>
 
     <section class="summary" aria-label="Ringkasan">
-      <div class="stat"><b id="sTotal">–</b><span>aktiviti direkod</span></div>
-      <div class="stat"><b id="sYear">–</b><span id="sYearLbl">aktiviti tahun ini</span></div>
+      <div class="stat"><b id="sTotal">–</b><span id="sTotalLbl">aktiviti direkod</span></div>
+      <div class="stat"><b id="sTinggi">–</b><span>peringkat kebangsaan / antarabangsa</span></div>
       <div class="stat medal"><b id="sMedal">–</b><span>pencapaian johan / pingat</span></div>
       <div class="stat"><b id="sKat">–</b><span>kategori aktiviti</span></div>
     </section>
@@ -268,7 +268,11 @@
       <div class="filters">
         <div class="field search">
           <label for="fCari">Cari program atau penganjur</label>
-          <input type="search" id="fCari" placeholder="Contoh: Beaver, PPKOM, MSSD">
+          <input type="search" id="fCari" placeholder="Contoh: Beaver, PPKOM">
+        </div>
+        <div class="field">
+          <label for="fTahun">Tahun</label>
+          <select id="fTahun"><option value="">Semua tahun</option></select>
         </div>
         <div class="field">
           <label for="fKategori">Kategori</label>
@@ -278,7 +282,7 @@
           <label for="fPeringkat">Peringkat</label>
           <select id="fPeringkat"><option value="">Semua</option></select>
         </div>
-        <div class="field wide">
+        <div class="field">
           <label for="fPencapaian">Pencapaian</label>
           <select id="fPencapaian"><option value="">Semua</option></select>
         </div>
@@ -416,6 +420,7 @@
     async function load() {
       try {
         allData = await apiList() || [];
+        fillYears(false);
         refreshOptions();
         applyFilters();
       } catch (err) {
@@ -433,6 +438,18 @@
       sel.value = vals.includes(cur) ? cur : '';
       $(dlId).innerHTML = vals.map(v => `<option value="${esc(v)}">`).join('');
     }
+    const yearOf = r => (r.isoDate || '').slice(0, 4);
+    function defaultYear() {
+      const ys = [...new Set(allData.map(yearOf).filter(Boolean))].sort().reverse();
+      const now = String(new Date().getFullYear());
+      return ys.includes(now) ? now : (ys[0] || '');
+    }
+    function fillYears(keepCurrent) {
+      const sel = $('fTahun'), cur = sel.value;
+      const ys = [...new Set(allData.map(yearOf).filter(Boolean))].sort().reverse();
+      sel.innerHTML = '<option value="">Semua tahun</option>' + ys.map(y => `<option>${esc(y)}</option>`).join('');
+      sel.value = keepCurrent && (cur === '' || ys.includes(cur)) ? cur : defaultYear();
+    }
     function refreshOptions() {
       fill('fKategori', 'dlKategori', 'kategori');
       fill('fPeringkat', 'dlPeringkat', 'peringkat');
@@ -440,14 +457,16 @@
     }
     function resetFilters() {
       ['fCari','fKategori','fPeringkat','fPencapaian','fMula','fAkhir'].forEach(id => $(id).value = '');
+      $('fTahun').value = defaultYear();
       applyFilters();
     }
     function applyFilters() {
       const q = $('fCari').value.trim().toLowerCase();
       const kat = $('fKategori').value, per = $('fPeringkat').value, pen = $('fPencapaian').value;
-      const start = $('fMula').value, end = $('fAkhir').value;
+      const start = $('fMula').value, end = $('fAkhir').value, yr = $('fTahun').value;
       const rows = allData.filter(r => {
         if (q && !(`${r.nama} ${r.penganjur}`.toLowerCase().includes(q))) return false;
+        if (yr && yearOf(r) !== yr) return false;
         if (kat && r.kategori !== kat) return false;
         if (per && r.peringkat !== per) return false;
         if (pen && r.pencapaian !== pen) return false;
@@ -471,10 +490,10 @@
       return '';
     }
     function renderSummary(rows) {
-      const y = String(new Date().getFullYear());
+      const yr = $('fTahun').value;
       $('sTotal').textContent = rows.length;
-      $('sYear').textContent = rows.filter(r => (r.isoDate || '').startsWith(y)).length;
-      $('sYearLbl').textContent = 'aktiviti tahun ' + y;
+      $('sTotalLbl').textContent = yr ? 'aktiviti pada ' + yr : 'aktiviti (semua tahun)';
+      $('sTinggi').textContent = rows.filter(r => /kebangsaan|antarabangsa|national|international/i.test(r.peringkat || '')).length;
       $('sMedal').textContent = rows.filter(r => medalClass(r.pencapaian)).length;
       $('sKat').textContent = new Set(rows.map(r => r.kategori).filter(Boolean)).size;
     }
@@ -549,7 +568,7 @@
         const res = await apiAdd(payload);
         if (!res.success) throw new Error(res.message || 'Laporan tidak dapat dihantar.');
         allData = res.data || allData;
-        refreshOptions(); applyFilters();
+        fillYears(true); refreshOptions(); applyFilters();
         $('reportForm').reset();
         closeForm();
         toast('Laporan dihantar');
@@ -566,7 +585,7 @@
     }
 
     ['fCari'].forEach(id => $(id).addEventListener('input', applyFilters));
-    ['fKategori','fPeringkat','fPencapaian','fMula','fAkhir'].forEach(id => $(id).addEventListener('change', applyFilters));
+    ['fTahun','fKategori','fPeringkat','fPencapaian','fMula','fAkhir'].forEach(id => $(id).addEventListener('change', applyFilters));
 
     /* ---------- Pasang di skrin utama ---------- */
     let deferredPrompt = null;

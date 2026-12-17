@@ -1,5 +1,5 @@
 // Service worker ringkas: simpan app shell sahaja. Respons API Apps Script TIDAK disimpan.
-const CACHE = 'aktiviti-kmb-v2';
+const CACHE = 'aktiviti-kmb-v3';
 const SHELL = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
