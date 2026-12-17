@@ -232,7 +232,7 @@
         font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
       .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
       .date { font-size: 13px; color: var(--muted); }
-      .card h3 { margin: 0; font: 700 18px/1.3 var(--serif); color: var(--navy);
+      .card h3 { margin: 0; font: 700 16px/1.35 var(--serif); letter-spacing: .3px; color: var(--navy);
         display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
       .cat { font-size: 13px; color: var(--muted); }
       .foot { margin-top: auto; padding-top: 8px; }
@@ -295,7 +295,7 @@
     .dots span.on { background: #fff; }
     .pbody { padding: 24px 28px 30px; }
     .pbody .date { font-size: 14px; }
-    .pbody h2 { font: 700 clamp(22px, 3.2vw, 30px)/1.2 var(--serif); color: var(--navy); margin: 6px 0 12px; }
+    .pbody h2 { font: 700 clamp(20px, 2.8vw, 26px)/1.25 var(--serif); letter-spacing: .3px; color: var(--navy); margin: 6px 0 12px; }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
     .tag { display: inline-block; font-size: 13px; padding: 4px 11px; border-radius: 999px; background: #eef2f7; color: var(--navy-2); }
     .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px 24px;
@@ -472,6 +472,7 @@
       return `${fmt(r.isoDate)} – ${fmt(r.isoEnd)}`;
     }
     const tidy = s => String(s || '').replace(/\s+/g, ' ').trim();
+    const progName = s => tidy(s).toLocaleUpperCase('ms-MY') || 'AKTIVITI TANPA NAMA';
     function medal(t) {
       const s = (t || '').toLowerCase();
       if (/perak|naib|kedua|silver/.test(s)) return 'silver';
@@ -601,7 +602,7 @@
           </div>
           <div class="body">
             <span class="date">${esc(range(r))}</span>
-            <h3>${esc(tidy(r.nama) || 'Aktiviti tanpa nama')}</h3>
+            <h3>${esc(progName(r.nama))}</h3>
             <span class="cat">${esc(title(r.kategori))}</span>
             <div class="foot">${medalChip(r.pencapaian)}</div>
           </div>
@@ -706,7 +707,7 @@
         </div>` : ''}
         <div class="pbody">
           <span class="date">${esc(title(r.kategori))}</span>
-          <h2 id="pTitle">${esc(tidy(r.nama) || 'Aktiviti tanpa nama')}</h2>
+          <h2 id="pTitle">${esc(progName(r.nama))}</h2>
           <div class="chips">
             ${r.peringkat ? `<span class="tag">${esc(tidy(r.peringkat))}</span>` : ''}
             ${medalChip(r.pencapaian)}
@@ -1042,7 +1043,7 @@
         const empty = Array.isArray(v) ? !v.length : !v;
         q.classList.toggle('bad', req && empty);
         if (req && empty) firstBad ||= q;
-        if (type !== 'file' && !empty) answers[key] = v;
+        if (type !== 'file' && !empty) answers[key] = /^nama program/i.test(key) && typeof v === 'string' ? v.toLocaleUpperCase('ms-MY') : v;
       });
       const imgTitles = (schema.items || []).filter(i => i.type === 'file' && i.image).map(i => i.title);
       photos.forEach((p, k) => { if (imgTitles[k]) files[imgTitles[k]] = [{ name: p.name, mime: p.mime, data: p.data }]; });
