@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Laporan Aktiviti Pelajar · KMB</title>
+  <meta name="description" content="Rekod penyertaan dan pencapaian pelajar Kolej MARA Banting dalam program dan pertandingan.">
+
+  <!-- Thumbnail WhatsApp / media sosial -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Laporan Aktiviti Pelajar KMB">
+  <meta property="og:description" content="Hantar dan semak rekod penyertaan serta pencapaian pelajar Kolej MARA Banting.">
+  <meta property="og:url" content="https://kmb-digital.github.io/laporan-aktiviti-koQ-kmb/">
+  <meta property="og:image" content="https://kmb-digital.github.io/laporan-aktiviti-koQ-kmb/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Pasang di skrin utama -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#14263d">
+  <link rel="icon" type="image/png" href="icons/favicon.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Aktiviti KMB">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --navy: #14263d;
+      --navy-2: #1f3a5c;
+      --cream: #f6f1e6;
+      --paper: #fffdf8;
+      --amber: #c98a2b;
+      --terracotta: #a9502b;
+      --ink: #1d2733;
+      --muted: #5f6b78;
+      --line: #e4dccb;
+      --gold: #b8860b;  --gold-bg: #fbf1d6;
+      --silver: #6b7682; --silver-bg: #eceff2;
+      --bronze: #9a5a2c; --bronze-bg: #f6e5d8;
+      --ok: #2f7a4f; --err: #b3261e;
+      --serif: Georgia, 'Times New Roman', serif;
+      --sans: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+      --r: 10px;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; background: var(--cream); color: var(--ink);
+      font: 15px/1.5 var(--sans);
+    }
+    button, input, select { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 0 18px; }
+
+    /* ---------- Masthead ---------- */
+    .mast { background: var(--navy); color: #fff; border-bottom: 4px solid var(--amber); }
+    .mast .wrap {
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+      padding-top: 22px; padding-bottom: 22px;
+    }
+    .mast img { width: 58px; height: auto; background: #fff; border-radius: 50%; padding: 5px; flex: none; }
+    .mast .title { flex: 1 1 260px; min-width: 0; }
+    .mast h1 { font: 700 clamp(24px, 4vw, 34px)/1.1 var(--serif); margin: 0; letter-spacing: .2px; }
+    .mast p { margin: 6px 0 0; color: #c9d4e2; font-size: 14px; }
+    .mast .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .btn {
+      border: 0; border-radius: 999px; padding: 11px 20px; font-weight: 600; cursor: pointer;
+      min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap;
+    }
+    .btn-amber { background: var(--amber); color: #1b1408; }
+    .btn-amber:hover { background: #d99a3a; }
+    .btn-ghost { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.45); }
+    .btn-ghost:hover { border-color: #fff; }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-navy:hover { background: var(--navy-2); }
+    .btn-plain { background: #ece5d6; color: var(--ink); }
+    .btn:disabled { opacity: .6; cursor: not-allowed; }
+    .btn svg { width: 18px; height: 18px; }
+
+    /* ---------- Ringkasan ---------- */
+    .summary {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+      background: var(--paper); border: 1px solid var(--line); border-radius: var(--r);
+      margin: 22px 0 18px; overflow: hidden;
+    }
+    .stat { padding: 16px 20px; border-left: 1px solid var(--line); }
+    .stat:first-child { border-left: 0; }
+    .stat b { display: block; font: 700 30px/1.1 var(--serif); color: var(--navy); }
+    .stat span { font-size: 13px; color: var(--muted); }
+    .stat.medal b { color: var(--terracotta); }
+
+    /* ---------- Penapis ---------- */
+    .panel { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); }
+    .filters { padding: 16px; display: grid; gap: 12px;
+      grid-template-columns: 2fr repeat(3, 1fr) 1fr 1fr; align-items: end; }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .field input, .field select {
+      width: 100%; min-height: 42px; padding: 8px 11px; border: 1px solid var(--line);
+      border-radius: 8px; background: #fff;
+    }
+    .field input:focus, .field select:focus { border-color: var(--navy-2); outline: none; box-shadow: 0 0 0 3px rgba(31,58,92,.15); }
+    .filter-foot {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      border-top: 1px solid var(--line); padding: 10px 16px; font-size: 13.5px; color: var(--muted);
+    }
+    .linkbtn { background: none; border: 0; color: var(--terracotta); font-weight: 600; cursor: pointer; padding: 6px 4px; }
+
+    /* ---------- Jadual ---------- */
+    .list { margin-top: 18px; }
+    .list h2, .charts h2 { font: 700 20px/1.2 var(--serif); color: var(--navy); margin: 0 0 10px; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      text-align: left; font-size: 12.5px; font-weight: 600; color: var(--muted);
+      padding: 12px 14px; border-bottom: 2px solid var(--navy); white-space: nowrap; background: var(--paper);
+      position: sticky; top: 0;
+    }
+    tbody td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    tbody tr:hover { background: #faf5ea; }
+    td.num { color: var(--muted); width: 40px; }
+    td.date { white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }
+    td.name { font-weight: 600; color: var(--navy); }
+    .table-scroll { max-height: 640px; overflow: auto; border-radius: var(--r); }
+
+    .tag { display: inline-block; font-size: 12.5px; padding: 3px 10px; border-radius: 999px;
+      background: #eef2f7; color: var(--navy-2); white-space: nowrap; }
+    .medal-chip { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px;
+      padding: 3px 10px 3px 6px; border-radius: 999px; background: #efe9dc; color: var(--ink); }
+    .medal-chip i { width: 14px; height: 14px; border-radius: 50%; background: #c8bfae; flex: none;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,.15); }
+    .medal-chip.gold { background: var(--gold-bg); color: #6d4f07; } .medal-chip.gold i { background: #d4a72c; }
+    .medal-chip.silver { background: var(--silver-bg); color: #3e4750; } .medal-chip.silver i { background: #a9b2bc; }
+    .medal-chip.bronze { background: var(--bronze-bg); color: #6e3d1a; } .medal-chip.bronze i { background: #b8743f; }
+
+    .state { text-align: center; padding: 44px 16px; color: var(--muted); }
+    .state strong { display: block; font: 700 18px var(--serif); color: var(--navy); margin-bottom: 4px; }
+    .spinner { width: 28px; height: 28px; border: 3px solid var(--line); border-top-color: var(--amber);
+      border-radius: 50%; margin: 0 auto 12px; animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ---------- Carta ---------- */
+    .charts { margin-top: 26px; }
+    .chart-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .chart-card { padding: 16px; }
+    .chart-card h3 { margin: 0 0 10px; font: 700 16px var(--serif); color: var(--navy); }
+    .chart-box { position: relative; height: 260px; }
+
+    /* ---------- Footer ---------- */
+    footer { text-align: center; padding: 36px 16px 40px; color: var(--muted); font-size: 13px; }
+    footer img { width: 40px; height: auto; display: block; margin: 0 auto 8px; }
+    footer strong { display: block; color: var(--navy); font-size: 14px; }
+
+    /* ---------- Borang (dialog) ---------- */
+    .overlay { position: fixed; inset: 0; background: rgba(15,24,36,.55); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .overlay.open { display: flex; }
+    .sheet { background: var(--paper); width: 100%; max-width: 520px; border-radius: 14px;
+      max-height: 92vh; overflow: auto; box-shadow: 0 20px 50px rgba(0,0,0,.25);
+      animation: rise .22s ease-out; }
+    @keyframes rise { from { transform: translateY(16px); opacity: 0; } }
+    .sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+      padding: 20px 22px 12px; border-bottom: 1px solid var(--line); }
+    .sheet-head h2 { margin: 0; font: 700 21px var(--serif); color: var(--navy); }
+    .sheet-head p { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); }
+    .x { background: none; border: 0; font-size: 26px; line-height: 1; cursor: pointer; color: var(--muted);
+      width: 40px; height: 40px; border-radius: 50%; flex: none; }
+    .x:hover { background: #efe9dc; }
+    .sheet form { padding: 16px 22px 22px; display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+    .sheet .full { grid-column: 1 / -1; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .msg { grid-column: 1 / -1; font-size: 14px; font-weight: 600; min-height: 1px; }
+    .msg.ok { color: var(--ok); } .msg.err { color: var(--err); }
+    .sheet-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 10px; }
+
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(120px);
+      background: var(--navy); color: #fff; padding: 12px 20px; border-radius: 999px; font-weight: 600;
+      transition: transform .25s ease, opacity .25s; z-index: 60; opacity: 0; visibility: hidden; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; visibility: visible; }
+
+    .ios-tip { display: none; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r);
+      padding: 12px 16px; margin-top: 14px; font-size: 14px; }
+    .ios-tip.show { display: block; }
+
+    /* ---------- Responsif ---------- */
+    @media (max-width: 980px) {
+      .filters { grid-template-columns: 1fr 1fr 1fr; }
+      .filters .search { grid-column: 1 / -1; }
+      .chart-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .wrap { padding: 0 14px; }
+      .mast .wrap { padding-top: 16px; padding-bottom: 16px; }
+      .mast img { width: 46px; }
+      .mast .actions { width: 100%; flex-direction: column; gap: 8px; }
+      .mast .actions .btn-amber { order: -1; width: 100%; }
+      .mast .actions .btn-ghost { width: 100%; min-height: 40px; padding: 8px 16px; font-size: 14px; }
+      .summary { grid-template-columns: 1fr 1fr; }
+      .stat:nth-child(3) { border-left: 0; }
+      .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+      .stat b { font-size: 26px; }
+      .filters { grid-template-columns: 1fr 1fr; }
+      .filters .search, .filters .wide { grid-column: 1 / -1; }
+      .sheet form { grid-template-columns: 1fr; }
+
+      /* Jadual jadi kad */
+      .table-scroll { max-height: none; overflow: visible; }
+      table, tbody, tr, td { display: block; width: 100%; }
+      thead { display: none; }
+      tbody tr { padding: 14px 16px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 6px; }
+      tbody td { border: 0; padding: 0; flex: 0 0 100%; }
+      tbody tr td[colspan] { flex-basis: 100%; }
+      td.num { display: none; }
+      td.date { font-size: 13px; margin-bottom: 2px; }
+      td.name { font-size: 16px; margin-bottom: 8px; }
+      td.cat, td.lvl, td.ach { flex: 0 0 auto; width: auto; margin-bottom: 6px; }
+      td.org { font-size: 13.5px; color: var(--muted); margin-bottom: 8px; }
+      td.org::before { content: 'Penganjur: '; }
+      .chart-box { height: 230px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="mast">
+    <div class="wrap">
+      <img src="https://kmb-digital.github.io/assets/logo-kmb-256.png"
+           onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/kmb-digital/assets/main/logo-kmb-256.png'"
+           alt="Logo Kolej MARA Banting">
+      <div class="title">
+        <h1>Laporan Aktiviti Pelajar</h1>
+        <p>Rekod penyertaan dan pencapaian pelajar Kolej MARA Banting</p>
+      </div>
+      <div class="actions">
+        <button class="btn btn-ghost" id="btnInstall" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+          Pasang di skrin utama
+        </button>
+        <button class="btn btn-amber" onclick="openForm()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Hantar laporan
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="ios-tip" id="iosTip">
+      Untuk pasang di iPhone: tekan butang <b>Share</b> di Safari, kemudian pilih <b>Add to Home Screen</b>.
+    </div>
+
+    <section class="summary" aria-label="Ringkasan">
+      <div class="stat"><b id="sTotal">–</b><span>aktiviti direkod</span></div>
+      <div class="stat"><b id="sYear">–</b><span id="sYearLbl">aktiviti tahun ini</span></div>
+      <div class="stat medal"><b id="sMedal">–</b><span>pencapaian johan / pingat</span></div>
+      <div class="stat"><b id="sKat">–</b><span>kategori aktiviti</span></div>
+    </section>
+
+    <section class="panel" aria-label="Tapis rekod">
+      <div class="filters">
+        <div class="field search">
+          <label for="fCari">Cari program atau penganjur</label>
+          <input type="search" id="fCari" placeholder="Contoh: Beaver, PPKOM, MSSD">
+        </div>
+        <div class="field">
+          <label for="fKategori">Kategori</label>
+          <select id="fKategori"><option value="">Semua</option></select>
+        </div>
+        <div class="field">
+          <label for="fPeringkat">Peringkat</label>
+          <select id="fPeringkat"><option value="">Semua</option></select>
+        </div>
+        <div class="field wide">
+          <label for="fPencapaian">Pencapaian</label>
+          <select id="fPencapaian"><option value="">Semua</option></select>
+        </div>
+        <div class="field">
+          <label for="fMula">Dari tarikh</label>
+          <input type="date" id="fMula">
+        </div>
+        <div class="field">
+          <label for="fAkhir">Hingga tarikh</label>
+          <input type="date" id="fAkhir">
+        </div>
+      </div>
+      <div class="filter-foot">
+        <span id="count">Sedang memuatkan…</span>
+        <button class="linkbtn" onclick="resetFilters()">Kosongkan penapis</button>
+      </div>
+    </section>
+
+    <section class="list">
+      <h2>Senarai aktiviti</h2>
+      <div class="panel table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Tarikh</th><th>Program / aktiviti</th><th>Kategori</th>
+              <th>Penganjur</th><th>Peringkat</th><th>Pencapaian</th>
+            </tr>
+          </thead>
+          <tbody id="rows">
+            <tr><td colspan="7"><div class="state"><div class="spinner"></div>Sedang memuatkan rekod…</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="charts">
+      <h2>Gambaran keseluruhan</h2>
+      <div class="chart-grid">
+        <div class="panel chart-card"><h3>Mengikut kategori</h3><div class="chart-box"><canvas id="cKategori"></canvas></div></div>
+        <div class="panel chart-card"><h3>Mengikut peringkat</h3><div class="chart-box"><canvas id="cPeringkat"></canvas></div></div>
+        <div class="panel chart-card"><h3>Mengikut pencapaian</h3><div class="chart-box"><canvas id="cPencapaian"></canvas></div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <img src="https://kmb-digital.github.io/assets/logo-kmb-256.png"
+         onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/kmb-digital/assets/main/logo-kmb-256.png'"
+         alt="Logo Kolej MARA Banting">
+    Developed by
+    <strong>Digitalization in Teaching &amp; Learning Unit</strong>
+  </footer>
+
+  <!-- Borang hantar laporan -->
+  <div class="overlay" id="formOverlay" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div>
+          <h2 id="formTitle">Hantar laporan aktiviti</h2>
+          <p>Satu laporan untuk setiap program atau pertandingan.</p>
+        </div>
+        <button class="x" onclick="closeForm()" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="reportForm" onsubmit="submitReport(event)">
+        <div class="field full">
+          <label for="inNama">Nama program / aktiviti</label>
+          <input type="text" id="inNama" placeholder="Contoh: Kejohanan Catur MSSD" required>
+        </div>
+        <div class="field">
+          <label for="inTarikh">Tarikh</label>
+          <input type="date" id="inTarikh" required>
+        </div>
+        <div class="field">
+          <label for="inKategori">Kategori</label>
+          <input type="text" id="inKategori" list="dlKategori" placeholder="Pilih atau taip" required>
+          <datalist id="dlKategori"></datalist>
+        </div>
+        <div class="field">
+          <label for="inPenganjur">Penganjur</label>
+          <input type="text" id="inPenganjur" placeholder="Contoh: KMB, MARA, luar" required>
+        </div>
+        <div class="field">
+          <label for="inPeringkat">Peringkat penyertaan</label>
+          <input type="text" id="inPeringkat" list="dlPeringkat" placeholder="Contoh: Kebangsaan" required>
+          <datalist id="dlPeringkat"></datalist>
+        </div>
+        <div class="field full">
+          <label for="inPencapaian">Pencapaian</label>
+          <input type="text" id="inPencapaian" list="dlPencapaian" placeholder="Contoh: Pingat Emas, Penyertaan" required>
+          <datalist id="dlPencapaian"></datalist>
+          <div class="hint">Pilih dari senarai supaya carta kekal kemas, atau taip jika tiada.</div>
+        </div>
+        <div class="msg" id="formMsg" role="status"></div>
+        <div class="sheet-actions">
+          <button type="button" class="btn btn-plain" onclick="closeForm()">Batal</button>
+          <button type="submit" class="btn btn-navy" id="btnSave">Hantar laporan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    /* ====== TETAPAN: tampal URL web app Apps Script di sini ====== */
+    const API_URL = 'PASTE_APPS_SCRIPT_URL_HERE';
+    /* ============================================================== */
+
+    const DEMO = !/^https:\/\/script\.google\.com\//.test(API_URL) || new URLSearchParams(location.search).has('demo');
+    let allData = [];
+    const charts = {};
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    /* ---------- API ---------- */
+    async function apiList() {
+      if (DEMO) return demoData();
+      const res = await fetch(API_URL + '?action=list');
+      const j = await res.json();
+      if (!j.success) throw new Error(j.message || 'Gagal memuatkan rekod.');
+      return j.data;
+    }
+    async function apiAdd(payload) {
+      if (DEMO) {
+        const d = new Date(payload.tarikh);
+        allData.unshift({ ...payload, isoDate: payload.tarikh,
+          tarikh: d.toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' }) });
+        return { success: true, data: allData };
+      }
+      const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'add', ...payload }) });
+      return res.json();
+    }
+
+    async function load() {
+      try {
+        allData = await apiList() || [];
+        refreshOptions();
+        applyFilters();
+      } catch (err) {
+        $('count').textContent = 'Rekod tidak dapat dimuatkan';
+        $('rows').innerHTML = `<tr><td colspan="7"><div class="state"><strong>Rekod tidak dapat dimuatkan</strong>
+          Semak sambungan internet, kemudian muat semula halaman. (${esc(err.message)})</div></td></tr>`;
+      }
+    }
+
+    /* ---------- Penapis ---------- */
+    function uniq(key) { return [...new Set(allData.map(r => r[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ms')); }
+    function fill(selId, dlId, key) {
+      const sel = $(selId), cur = sel.value, vals = uniq(key);
+      sel.innerHTML = '<option value="">Semua</option>' + vals.map(v => `<option>${esc(v)}</option>`).join('');
+      sel.value = vals.includes(cur) ? cur : '';
+      $(dlId).innerHTML = vals.map(v => `<option value="${esc(v)}">`).join('');
+    }
+    function refreshOptions() {
+      fill('fKategori', 'dlKategori', 'kategori');
+      fill('fPeringkat', 'dlPeringkat', 'peringkat');
+      fill('fPencapaian', 'dlPencapaian', 'pencapaian');
+    }
+    function resetFilters() {
+      ['fCari','fKategori','fPeringkat','fPencapaian','fMula','fAkhir'].forEach(id => $(id).value = '');
+      applyFilters();
+    }
+    function applyFilters() {
+      const q = $('fCari').value.trim().toLowerCase();
+      const kat = $('fKategori').value, per = $('fPeringkat').value, pen = $('fPencapaian').value;
+      const start = $('fMula').value, end = $('fAkhir').value;
+      const rows = allData.filter(r => {
+        if (q && !(`${r.nama} ${r.penganjur}`.toLowerCase().includes(q))) return false;
+        if (kat && r.kategori !== kat) return false;
+        if (per && r.peringkat !== per) return false;
+        if (pen && r.pencapaian !== pen) return false;
+        if (start && r.isoDate && r.isoDate < start) return false;
+        if (end && r.isoDate && r.isoDate > end) return false;
+        return true;
+      });
+      renderSummary(rows);
+      renderTable(rows);
+      bar('cKategori', countBy(rows, 'kategori'), '#1f3a5c');
+      bar('cPeringkat', countBy(rows, 'peringkat'), '#c98a2b');
+      bar('cPencapaian', countBy(rows, 'pencapaian'), '#a9502b');
+    }
+
+    /* ---------- Paparan ---------- */
+    function medalClass(t) {
+      const s = (t || '').toLowerCase();
+      if (/perak|naib|kedua|silver/.test(s)) return 'silver';
+      if (/gangsa|ketiga|bronze/.test(s)) return 'bronze';
+      if (/emas|johan|juara|pertama|gold|platinum|anugerah/.test(s)) return 'gold';
+      return '';
+    }
+    function renderSummary(rows) {
+      const y = String(new Date().getFullYear());
+      $('sTotal').textContent = rows.length;
+      $('sYear').textContent = rows.filter(r => (r.isoDate || '').startsWith(y)).length;
+      $('sYearLbl').textContent = 'aktiviti tahun ' + y;
+      $('sMedal').textContent = rows.filter(r => medalClass(r.pencapaian)).length;
+      $('sKat').textContent = new Set(rows.map(r => r.kategori).filter(Boolean)).size;
+    }
+    function renderTable(rows) {
+      $('count').textContent = rows.length === allData.length
+        ? `${allData.length} rekod`
+        : `${rows.length} daripada ${allData.length} rekod`;
+      if (!allData.length) {
+        $('rows').innerHTML = `<tr><td colspan="7"><div class="state"><strong>Tiada rekod lagi</strong>
+          Tekan “Hantar laporan” untuk merekod aktiviti pertama.</div></td></tr>`;
+        return;
+      }
+      if (!rows.length) {
+        $('rows').innerHTML = `<tr><td colspan="7"><div class="state"><strong>Tiada rekod sepadan</strong>
+          Cuba ubah atau kosongkan penapis.</div></td></tr>`;
+        return;
+      }
+      $('rows').innerHTML = rows.map((r, i) => `
+        <tr>
+          <td class="num">${i + 1}</td>
+          <td class="date">${esc(r.tarikh)}</td>
+          <td class="name">${esc(r.nama)}</td>
+          <td class="cat">${r.kategori ? `<span class="tag">${esc(r.kategori)}</span>` : ''}</td>
+          <td class="org">${esc(r.penganjur)}</td>
+          <td class="lvl">${r.peringkat ? `<span class="tag">${esc(r.peringkat)}</span>` : ''}</td>
+          <td class="ach">${r.pencapaian ? `<span class="medal-chip ${medalClass(r.pencapaian)}"><i></i>${esc(r.pencapaian)}</span>` : ''}</td>
+        </tr>`).join('');
+    }
+    function countBy(rows, key) {
+      const c = {};
+      rows.forEach(r => { const v = r[key] || 'Lain-lain'; c[v] = (c[v] || 0) + 1; });
+      return Object.entries(c).sort((a, b) => b[1] - a[1]);
+    }
+    function bar(id, entries, color) {
+      if (!window.Chart) return;
+      if (charts[id]) charts[id].destroy();
+      charts[id] = new Chart($(id), {
+        type: 'bar',
+        data: { labels: entries.map(e => e[0]), datasets: [{ data: entries.map(e => e[1]), backgroundColor: color, borderRadius: 4, maxBarThickness: 26 }] },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.raw} aktiviti` } } },
+          scales: {
+            x: { beginAtZero: true, ticks: { stepSize: 1, precision: 0, color: '#5f6b78' }, grid: { color: '#eee6d6' } },
+            y: { ticks: { color: '#1d2733', font: { size: 12 } }, grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    /* ---------- Borang ---------- */
+    function openForm() {
+      $('formMsg').textContent = ''; $('formMsg').className = 'msg';
+      if (!$('inTarikh').value) $('inTarikh').value = new Date().toISOString().slice(0, 10);
+      $('formOverlay').classList.add('open');
+      setTimeout(() => $('inNama').focus(), 50);
+    }
+    function closeForm() { $('formOverlay').classList.remove('open'); }
+    $('formOverlay').addEventListener('click', e => { if (e.target.id === 'formOverlay') closeForm(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeForm(); });
+
+    async function submitReport(e) {
+      e.preventDefault();
+      const btn = $('btnSave'), msg = $('formMsg');
+      const payload = {
+        tarikh: $('inTarikh').value, nama: $('inNama').value.trim(), kategori: $('inKategori').value.trim(),
+        penganjur: $('inPenganjur').value.trim(), peringkat: $('inPeringkat').value.trim(),
+        pencapaian: $('inPencapaian').value.trim()
+      };
+      btn.disabled = true; btn.textContent = 'Sedang menghantar…'; msg.className = 'msg'; msg.textContent = '';
+      try {
+        const res = await apiAdd(payload);
+        if (!res.success) throw new Error(res.message || 'Laporan tidak dapat dihantar.');
+        allData = res.data || allData;
+        refreshOptions(); applyFilters();
+        $('reportForm').reset();
+        closeForm();
+        toast('Laporan dihantar');
+      } catch (err) {
+        msg.className = 'msg err';
+        msg.textContent = 'Laporan belum dihantar: ' + err.message + ' Cuba sekali lagi.';
+      } finally {
+        btn.disabled = false; btn.textContent = 'Hantar laporan';
+      }
+    }
+    function toast(t) {
+      const el = $('toast'); el.textContent = t; el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    ['fCari'].forEach(id => $(id).addEventListener('input', applyFilters));
+    ['fKategori','fPeringkat','fPencapaian','fMula','fAkhir'].forEach(id => $(id).addEventListener('change', applyFilters));
+
+    /* ---------- Pasang di skrin utama ---------- */
+    let deferredPrompt = null;
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault(); deferredPrompt = e;
+      if (!standalone) $('btnInstall').hidden = false;
+    });
+    $('btnInstall').addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; $('btnInstall').hidden = true;
+      } else { $('iosTip').classList.toggle('show'); }
+    });
+    window.addEventListener('appinstalled', () => { $('btnInstall').hidden = true; });
+    if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !standalone) $('btnInstall').hidden = false;
+    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+
+    /* ---------- Data contoh (mod demo sahaja) ---------- */
+    function demoData() {
+      const rows = [
+        ['2026-11-21','Pertandingan Contoh Robotik','Sains & Teknologi','Penganjur Contoh A','Kebangsaan','Pingat Emas'],
+        ['2026-10-30','Kejohanan Contoh Debat','Bahasa','Penganjur Contoh B','Negeri','Naib Johan'],
+        ['2026-10-12','Cabaran Contoh Pengaturcaraan','Sains & Teknologi','Penganjur Contoh C','Antarabangsa','Pingat Gangsa'],
+        ['2026-09-18','Karnival Contoh Sukan','Sukan','KMB','Kolej','Johan'],
+        ['2026-08-22','Forum Contoh Kepimpinan','Kepimpinan','Penganjur Contoh D','Kebangsaan','Penyertaan'],
+        ['2026-07-05','Pertandingan Contoh Inovasi','Inovasi','Penganjur Contoh E','Kebangsaan','Pingat Perak'],
+        ['2026-05-14','Program Contoh Khidmat Komuniti','Kemasyarakatan','KMB','Daerah','Penyertaan'],
+        ['2026-03-08','Kuiz Contoh Sains','Sains & Teknologi','Penganjur Contoh F','Negeri','Tempat Ketiga'],
+        ['2025-11-20','Pertandingan Contoh Syarahan','Bahasa','Penganjur Contoh G','Zon','Penyertaan']
+      ];
+      return rows.map(r => ({ isoDate: r[0], tarikh: new Date(r[0]).toLocaleDateString('ms-MY', { day:'numeric', month:'short', year:'numeric' }),
+        nama: r[1], kategori: r[2], penganjur: r[3], peringkat: r[4], pencapaian: r[5] }));
+    }
+
+    load();
+  </script>
+</body>
+</html>
