@@ -320,14 +320,29 @@
 
   <!-- ===== Borang hantar laporan ===== -->
   <style>
-    .fpanel { max-width: 760px; }
-    .fhead { background: var(--navy); color: #fff; padding: 26px 28px 22px; }
-    .fhead h2 { margin: 0; font: 700 26px/1.2 var(--serif); }
-    .fhead p { margin: 6px 0 0; color: #b9c6d6; font-size: 14px; }
-    .fbody { padding: 8px 28px 30px; }
-    .fsec { font: 700 19px/1.3 var(--serif); color: var(--navy); margin: 28px 0 4px; padding-top: 18px; border-top: 1px solid var(--line); }
-    .fsec:first-child { border-top: 0; padding-top: 6px; }
-    .fsec + .fsec-help { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
+    .fpanel { max-width: 780px; background: var(--cream); }
+    .fhead { background: var(--navy); color: #fff; padding: 26px 28px 0; border-bottom: 5px solid var(--amber); position: relative; overflow: hidden; }
+    .fhead::after { content: ''; position: absolute; right: -70px; top: -70px; width: 260px; height: 260px; border-radius: 50%;
+      border: 34px solid rgba(201,138,43,.13); pointer-events: none; }
+    .fbrand { display: flex; align-items: center; gap: 14px; padding-right: 50px; }
+    .fbrand img { width: 58px; background: #fff; border-radius: 50%; padding: 4px; flex: none; }
+    .fbrand small { display: block; color: #f0c36d; font-size: 13px; font-weight: 600; }
+    .fhead h2 { margin: 2px 0 0; font: 700 clamp(22px, 3.6vw, 28px)/1.15 var(--serif); }
+    .fhead p { margin: 14px 0 0; color: #b9c6d6; font-size: 14px; }
+    .fprog { display: flex; align-items: center; gap: 12px; padding: 14px 0 16px; font-size: 13px; color: #b9c6d6; }
+    .fprog .trk { flex: 1; height: 6px; background: rgba(255,255,255,.14); border-radius: 99px; overflow: hidden; }
+    .fprog .trk i { display: block; height: 100%; width: 0; background: var(--amber); border-radius: 99px; transition: width .25s; }
+    .fprog b { color: #fff; }
+    .fbody { padding: 22px 24px 26px; display: grid; gap: 18px; }
+    .fcard { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px 22px; }
+    .fcard header { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+    .fcard header .num { width: 34px; height: 34px; border-radius: 50%; background: var(--navy); color: #f0c36d; flex: none;
+      display: grid; place-items: center; font: 700 16px var(--serif); }
+    .fcard header .num.done { background: #2f7a4f; color: #fff; }
+    .fcard h3 { margin: 0; font: 700 19px/1.25 var(--serif); color: var(--navy); }
+    .fcard .fsec-help { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+    .fcredit { text-align: center; font-size: 12.5px; color: var(--muted); padding: 4px 0 2px; }
+    .fcredit strong { color: var(--navy); }
     .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
     .q { grid-column: 1 / -1; margin-top: 16px; }
     .q.half { grid-column: auto; }
@@ -387,7 +402,10 @@
     .toast { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; background: var(--navy); color: #fff; padding: 12px 22px;
       border-radius: 999px; font-weight: 600; z-index: 60; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
     @media (max-width: 640px) {
-      .fhead, .fbody { padding-left: 18px; padding-right: 18px; }
+      .fhead { padding-left: 18px; padding-right: 18px; }
+      .fbody { padding: 16px 12px 20px; gap: 14px; }
+      .fcard { padding: 16px 16px 18px; }
+      .fbrand img { width: 46px; }
       .factions { padding: 12px 18px; }
       .fgrid { grid-template-columns: 1fr; }
       .q.half { grid-column: 1 / -1; }
@@ -397,8 +415,13 @@
     <article class="panel fpanel">
       <button class="x" id="fClose" aria-label="Tutup borang">&times;</button>
       <div class="fhead">
-        <h2 id="fTitle">Hantar laporan aktiviti</h2>
+        <div class="fbrand">
+          <img src="https://kmb-digital.github.io/assets/logo-kmb-256.png"
+               onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/kmb-digital/assets/main/logo-kmb-256.png'" alt="Logo Kolej MARA Banting">
+          <div><small>Kolej MARA Banting</small><h2 id="fTitle">Borang laporan aktiviti pelajar</h2></div>
+        </div>
         <p>Satu laporan untuk setiap program. Ruangan bertanda <span style="color:#f0c36d">*</span> wajib diisi.</p>
+        <div class="fprog" id="fProg" hidden><div class="trk"><i id="fProgBar"></i></div><span id="fProgTxt"></span></div>
       </div>
       <form id="rForm" novalidate>
         <div class="fbody" id="fBody"><div class="state"><div class="spin"></div>Sedang memuatkan borang…</div></div>
@@ -474,6 +497,7 @@
         const now = String(new Date().getFullYear());
         st.year = ys.includes(now) ? now : (ys[0] || '');
         render();
+        setTimeout(() => getSchema().catch(() => {}), 300);   // sediakan borang di latar belakang
       } catch (err) {
         $('figs').innerHTML = '';
         $('grid').innerHTML = `<div class="state"><strong>Aktiviti tidak dapat dimuatkan</strong>
@@ -743,13 +767,29 @@
     const otherFiles = {};    // title -> { name, mime, data }
     const MAX_PHOTO = 1600;
 
-    async function getSchema() {
-      if (schema) return schema;
-      if (DEMO) { schema = demoSchema(); return schema; }
-      const res = await fetch(API_URL + '?action=schema');
-      const j = await res.json();
-      if (!j.success) throw new Error(j.message || 'Borang tidak dapat dimuatkan.');
-      schema = j; return schema;
+    let schemaReq = null;
+    const SCHEMA_KEY = 'kmb-lap-schema-v1';
+    function fetchSchema() {
+      return fetch(API_URL + '?action=schema').then(r => r.json()).then(j => {
+        if (!j.success) throw new Error(j.message || 'Borang tidak dapat dimuatkan.');
+        try { localStorage.setItem(SCHEMA_KEY, JSON.stringify(j)); } catch (e) {}
+        return j;
+      });
+    }
+    function getSchema() {
+      if (schema) return Promise.resolve(schema);
+      if (DEMO) { schema = demoSchema(); return Promise.resolve(schema); }
+      // 1) salinan tersimpan dalam pelayar: borang terus terbuka, versi terkini dimuat di latar belakang
+      let cached = null;
+      try { cached = JSON.parse(localStorage.getItem(SCHEMA_KEY) || 'null'); } catch (e) {}
+      if (cached?.items?.length) {
+        schema = cached;
+        fetchSchema().then(j => { if ($('fov').hidden && JSON.stringify(j.items) !== JSON.stringify(cached.items)) { schema = j; $('fBody').dataset.ready = ''; } }).catch(() => {});
+        return Promise.resolve(schema);
+      }
+      // 2) kali pertama: satu permintaan sahaja walaupun borang dibuka/ditutup berulang kali
+      if (!schemaReq) schemaReq = fetchSchema().then(j => (schema = j)).catch(err => { schemaReq = null; throw err; });
+      return schemaReq;
     }
 
     async function openForm() {
@@ -757,12 +797,32 @@
       $('fov').hidden = false; document.body.style.overflow = 'hidden'; $('fov').scrollTop = 0;
       $('fMsg').textContent = ''; $('fMsg').className = 'msg';
       if ($('fBody').dataset.ready) return;
+      if (!schema) $('fBody').innerHTML = '<div class="state"><div class="spin"></div>Sedang memuatkan borang…</div>';
       try {
-        buildForm(await getSchema());
+        const sc = await getSchema();
+        if ($('fBody').dataset.ready) return;
+        buildForm(sc);
         $('fBody').dataset.ready = '1';
       } catch (err) {
-        $('fBody').innerHTML = `<div class="state"><strong>Borang tidak dapat dimuatkan</strong>${esc(err.message)}</div>`;
+        $('fBody').innerHTML = `<div class="state"><strong>Borang tidak dapat dimuatkan</strong>Semak sambungan internet dan cuba lagi.<br><small>${esc(err.message)}</small><br><br><button type="button" class="bnavy" id="fRetry">Cuba lagi</button></div>`;
+        $('fRetry').onclick = () => { schemaReq = null; openForm(); };
       }
+    }
+    function filled(q) {
+      const type = q.dataset.type;
+      if (type === 'choice' || type === 'checkbox') return !!q.querySelector('input:checked');
+      if (type === 'file') return q.dataset.names ? !!(q._names?.length) : !!otherFiles[q.dataset.key];
+      const el = q.querySelector('input, textarea'); return !!el?.value.trim();
+    }
+    function progress() {
+      const req = [...$('fBody').querySelectorAll('.q[data-req="1"]')];
+      const done = req.filter(filled).length;
+      $('fProgBar').style.width = req.length ? (done / req.length * 100) + '%' : '0';
+      $('fProgTxt').innerHTML = `<b>${done}</b> daripada ${req.length} ruangan wajib`;
+      $('fBody').querySelectorAll('.fcard').forEach(c => {
+        const rq = [...c.querySelectorAll('.q[data-req="1"]')];
+        c.querySelector('.num')?.classList.toggle('done', rq.length > 0 && rq.every(filled));
+      });
     }
     function closeForm() { $('fov').hidden = true; document.body.style.overflow = ''; lastFocus?.focus?.(); }
 
@@ -770,13 +830,18 @@
       const items = sc.items;
       const hasSections = items.some(i => i.type === 'section');
       const imgItems = items.filter(i => i.type === 'file' && i.image);
-      let html = '', open = false, n = 0;
-      const startGrid = () => { if (!open) { html += '<div class="fgrid">'; open = true; } };
+      let html = '', open = false, n = 0, secN = 0, inCard = false;
+      const startGrid = () => { if (!inCard) openSec('Maklumat laporan'); if (!open) { html += '<div class="fgrid">'; open = true; } };
       const endGrid = () => { if (open) { html += '</div>'; open = false; } };
+      const openSec = (t, help) => {
+        endGrid(); if (inCard) html += '</section>';
+        secN++; inCard = true;
+        html += `<section class="fcard"><header><span class="num">${secN}</span><h3>${esc(t)}</h3></header>${help ? `<p class="fsec-help">${esc(help)}</p>` : ''}`;
+      };
 
       if (sc.hasEmail) {
         let saved = ''; try { saved = localStorage.getItem('kmb-lap-email') || ''; } catch (e) {}
-        html += `<h3 class="fsec">Penghantar</h3>`;
+        openSec('Penghantar');
         startGrid();
         html += `<div class="q" data-key="__email" data-type="email" data-req="1"><label for="q_email">Alamat e-mel<span class="req">*</span></label>
           <input type="email" id="q_email" autocomplete="email" placeholder="nama@mara.gov.my" value="${esc(saved)}">
@@ -784,9 +849,9 @@
       }
 
       items.forEach(it => {
-        if (it.type === 'section') { endGrid(); html += `<h3 class="fsec">${esc(it.title)}</h3>${it.help ? `<p class="fsec-help">${esc(it.help)}</p>` : ''}`; return; }
+        if (it.type === 'section') { openSec(it.title, it.help); return; }
         if (it.type === 'file' && it.image && it !== imgItems[0]) return;   // semua gambar dalam satu pemilih
-        if (!hasSections) { const sec = SECTIONS.find(([re]) => re.test(it.title)); if (sec) { endGrid(); html += `<h3 class="fsec">${sec[1]}</h3>`; } }
+        if (!hasSections) { const sec = SECTIONS.find(([re]) => re.test(it.title)); if (sec) openSec(sec[1]); }
         startGrid();
         const id = 'q' + (n++);
         const req = it.required ? '<span class="req">*</span>' : '';
@@ -839,8 +904,10 @@
             <input type="file" id="${id}" hidden><div class="err">Muat naik fail.</div></div>`;
         }
       });
-      endGrid();
+      endGrid(); if (inCard) html += '</section>';
+      html += `<div class="fcredit">Developed by <strong>Digitalization in Teaching &amp; Learning Unit</strong> for KMB Ko-Q Unit</div>`;
       $('fBody').innerHTML = html;
+      $('fProg').hidden = false; progress();
       photos = []; drawThumbs();
 
       // Lain-lain: tunjuk kotak teks
@@ -1015,6 +1082,8 @@
     function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; setTimeout(() => el.hidden = true, 2800); }
 
     $('btnSend').addEventListener('click', openForm);
+    $('fBody').addEventListener('input', () => $('fProg').hidden || progress());
+    $('fBody').addEventListener('change', () => $('fProg').hidden || progress());
     $('fClose').addEventListener('click', closeForm);
     $('fCancel').addEventListener('click', closeForm);
     $('fov').addEventListener('click', e => { if (e.target.id === 'fov') closeForm(); });
