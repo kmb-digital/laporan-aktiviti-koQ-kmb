@@ -83,6 +83,7 @@
           <h1>Laporan Aktiviti Pelajar</h1>
           <p>Penyertaan dan pencapaian pelajar Kolej MARA Banting</p>
         </div>
+        <button class="adm" id="admBadge" type="button" hidden title="Tekan untuk keluar dari mod admin">Mod admin · Keluar</button>
         <button class="send" id="btnSend" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           Hantar laporan
@@ -270,6 +271,7 @@
          onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/kmb-digital/assets/main/logo-kmb-256.png'"
          alt="Logo Kolej MARA Banting">
     <p>Dibangunkan oleh<br><strong>Unit Digitalisasi dalam PdP</strong> untuk <strong>Unit KoQ</strong></p>
+    <button class="admin-link" id="btnAdmin" type="button">Log masuk admin Unit KoQ</button>
   </footer>
 
   <!-- ===== Panel butiran ===== -->
@@ -418,6 +420,22 @@
     .bplain { background: #ece5d6; border: 0; border-radius: 999px; padding: 11px 20px; font-weight: 600; cursor: pointer; min-height: 44px; }
     .bnavy { background: var(--navy); color: #fff; border: 0; border-radius: 999px; padding: 11px 22px; font-weight: 600; cursor: pointer; min-height: 44px; }
     .bnavy:disabled { opacity: .6; cursor: progress; }
+    .pact { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .pact small { flex: 1 1 220px; color: var(--muted); font-size: 13px; }
+    .bdanger { background: #fff; color: #a3321b; border: 1px solid #e3b7a9; border-radius: 999px; padding: 11px 20px; font-weight: 600; cursor: pointer; min-height: 44px; }
+    .bdanger:hover { background: #fbeee9; }
+    .bdanger.solid { background: #a3321b; color: #fff; border-color: #a3321b; }
+    .factions .bdanger { margin-right: auto; }
+    .dlg { position: fixed; inset: 0; z-index: 70; background: rgba(16,30,56,.55); display: grid; place-items: center; padding: 16px; }
+    .dlg-box { background: var(--paper); border-radius: 16px; width: 100%; max-width: 440px; padding: 22px 22px 18px; box-shadow: 0 20px 50px rgba(0,0,0,.3); animation: rise .2s ease-out; }
+    .dlg-box h3 { margin: 0 0 8px; font: 700 20px/1.25 var(--serif); color: var(--navy); }
+    .dlg-box p { margin: 0 0 12px; color: var(--ink); font-size: 14.5px; line-height: 1.55; }
+    .dlg-box input { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; font-size: 16px; min-height: 46px; background: #fff; }
+    .dlg-box .dmsg { min-height: 20px; font-size: 13.5px; font-weight: 600; margin: 8px 0 0; }
+    .dlg-box .dmsg.err { color: #a3321b; } .dlg-box .dmsg.ok { color: #2f7a4f; }
+    .dlg-act { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+    .adm { background: #f0c36d; color: #3b2a07; font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 5px 12px; border: 0; cursor: pointer; }
+    .admin-link { background: none; border: 0; color: var(--muted); font-size: 12.5px; text-decoration: underline; cursor: pointer; margin-top: 10px; padding: 6px; }
     .toast { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; background: var(--navy); color: #fff; padding: 12px 22px;
       border-radius: 999px; font-weight: 600; z-index: 60; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
     @media (max-width: 640px) {
@@ -446,6 +464,7 @@
         <div class="fbody" id="fBody"><div class="state"><div class="spin"></div>Sedang memuatkan borang…</div></div>
         <div class="factions">
           <span class="msg" id="fMsg" role="status"></span>
+          <button type="button" class="bdanger" id="fDelete" hidden>Padam laporan</button>
           <button type="button" class="bplain" id="fCancel">Batal</button>
           <button type="submit" class="bnavy" id="fSubmit">Hantar laporan</button>
         </div>
@@ -453,6 +472,7 @@
     </article>
   </div>
   <div class="toast" id="toast" hidden></div>
+  <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT" hidden><div class="dlg-box" id="dlgBox"></div></div>
 
   <script>
   {
@@ -755,12 +775,19 @@
             ${impak.length ? `<h4>Impak</h4>${impak.map(v => `<p>${esc(v)}</p>`).join('')}` : ''}
             ${lain.map(x => `<h4>${esc(x.k.replace(/:$/, ''))}</h4><p>${esc(x.v)}</p>`).join('')}
           </div>
+          <div class="pact">
+            <small>${adminPin ? 'Mod admin: anda boleh edit atau padam laporan ini.' : 'Hanya penghantar laporan atau admin Unit KoQ boleh mengubah laporan ini.'}</small>
+            <button type="button" class="bdanger" id="pDel">Padam</button>
+            <button type="button" class="bnavy" id="pEdit">Edit laporan</button>
+          </div>
         </div>`;
       $('ov').hidden = false;
       document.body.style.overflow = 'hidden';
       $('ov').scrollTop = 0;
       $('pClose').focus();
       $('pClose').onclick = closeDetail;
+      $('pEdit').onclick = () => adminPin ? (closeDetail(), openEdit({ pin: adminPin, row: r.row })) : askEmail(r, 'edit');
+      $('pDel').onclick = () => adminPin ? confirmDelete({ pin: adminPin, row: r.row }, r.nama, closeDetail) : askEmail(r, 'padam');
 
       const strip = $('strip');
       if (strip && g.length > 1) {
@@ -830,6 +857,7 @@
     }
 
     async function openForm() {
+      if (editCtx || $('fBody').dataset.ready === 'edit') resetFormMode();
       lastFocus = document.activeElement;
       $('fov').hidden = false; document.body.style.overflow = 'hidden'; $('fov').scrollTop = 0;
       $('fMsg').textContent = ''; $('fMsg').className = 'msg';
@@ -862,7 +890,7 @@
         c.querySelector('.num')?.classList.toggle('done', rq.length > 0 && rq.every(filled));
       });
     }
-    function closeForm() { $('fov').hidden = true; document.body.style.overflow = ''; lastFocus?.focus?.(); }
+    function closeForm() { $('fov').hidden = true; document.body.style.overflow = ''; if (editCtx) resetFormMode(); lastFocus?.focus?.(); }
 
     function buildForm(sc) {
       const items = sc.items;
@@ -1135,7 +1163,8 @@
         if (type !== 'file' && !empty) answers[key] = /^nama program/i.test(key) && typeof v === 'string' ? v.toLocaleUpperCase('ms-MY') : v;
       });
       const imgTitles = (schema.items || []).filter(i => i.type === 'file' && i.image).map(i => i.title);
-      photos.forEach((p, k) => { if (imgTitles[k]) files[imgTitles[k]] = [{ name: p.name, mime: p.mime, data: p.data }]; });
+      imgTitles.forEach((t, k) => { const p = photos[k]; files[t] = p ? [p.id ? { id: p.id } : { name: p.name, mime: p.mime, data: p.data }] : []; });
+      Object.keys(files).forEach(k => { if (!files[k].length && !imgTitles.includes(k)) delete files[k]; });
       return { email, answers, files, firstBad };
     }
 
@@ -1149,29 +1178,41 @@
         return;
       }
       const btn = $('fSubmit');
-      btn.disabled = true; btn.textContent = photos.length ? 'Sedang memuat naik gambar…' : 'Sedang menghantar…';
+      const editing = !!editCtx;
+      btn.disabled = true; btn.textContent = photos.some(p => !p.id) ? 'Sedang memuat naik gambar…' : (editing ? 'Sedang menyimpan…' : 'Sedang menghantar…');
       msg.className = 'msg'; msg.textContent = '';
       try {
         let res;
         if (DEMO) { await new Promise(r => setTimeout(r, 600)); res = { success: true, data: all }; }
         else {
-          const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'submit', email, answers, files }) });
+          const payload = editing ? Object.assign({ action: 'update', answers, files }, editCtx.auth) : { action: 'submit', email, answers, files };
+          const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
           res = await r.json();
         }
         if (!res.success) throw new Error(res.message || 'Laporan tidak dapat dihantar.');
-        try { localStorage.setItem('kmb-lap-email', email); } catch (er) {}
+        if (!editing) { try { localStorage.setItem('kmb-lap-email', email); } catch (er) {} }
         all = res.data || all;
         $('fBody').dataset.ready = ''; Object.keys(otherFiles).forEach(k => delete otherFiles[k]);
-        closeForm(); render(); toast('Laporan dihantar');
+        closeForm(); render();
+        toast(editing ? 'Perubahan disimpan' : (res.mailed ? 'Laporan dihantar. Link edit dihantar ke e-mel anda.' : 'Laporan dihantar'));
       } catch (err) {
         msg.className = 'msg err'; msg.textContent = 'Belum dihantar: ' + err.message;
       } finally {
-        btn.disabled = false; btn.textContent = 'Hantar laporan';
+        btn.disabled = false; btn.textContent = editCtx ? 'Simpan perubahan' : 'Hantar laporan';
       }
     });
     function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; setTimeout(() => el.hidden = true, 2800); }
 
     $('btnSend').addEventListener('click', openForm);
+    $('btnAdmin').addEventListener('click', adminLogin);
+    $('admBadge').addEventListener('click', adminLogout);
+    $('fDelete').addEventListener('click', () => {
+      if (!editCtx) return;
+      const nama = $('fBody').querySelector('.q[data-key^="Nama Program"] input')?.value || '';
+      const auth = editCtx.auth;
+      confirmDelete(auth, nama, () => { $('fBody').dataset.ready = ''; closeForm(); });
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('dlg').hidden) $('dlg').hidden = true; });
     $('fBody').addEventListener('input', () => $('fProg').hidden || progress());
     $('fBody').addEventListener('change', () => $('fProg').hidden || progress());
     $('fClose').addEventListener('click', closeForm);
@@ -1195,6 +1236,182 @@
         T('Huraian Program', 'paragraph', 1), T('Perbelanjaan', 'text'), T('Disediakan oleh:', 'text', 1),
         ...[1, 2, 3, 4, 5, 6].map(k => T('Gambar ' + k, 'file', 0, { image: true }))
       ] };
+    }
+
+
+    /* ---------- Edit, padam, admin ---------- */
+    let editCtx = null;          // { auth: {token} | {pin,row} }
+    let adminPin = '';
+    try { adminPin = sessionStorage.getItem('kmb-lap-pin') || ''; } catch (e) {}
+    const showAdmin = () => { $('admBadge').hidden = !adminPin; $('btnAdmin').hidden = !!adminPin; };
+
+    async function api(payload) {
+      const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+      const j = await r.json();
+      if (!j.success) throw new Error(j.message || 'Permintaan gagal.');
+      return j;
+    }
+
+    // Dialog kecil (ganti confirm/prompt)
+    function dialog({ title: t, text, input, confirm, danger, onOk }) {
+      $('dlgBox').innerHTML = `<h3 id="dlgT">${esc(t)}</h3><p>${text}</p>
+        ${input ? `<input id="dlgIn" type="${input.type || 'text'}" placeholder="${esc(input.placeholder || '')}" autocomplete="${input.auto || 'off'}" value="${esc(input.value || '')}">` : ''}
+        <div class="dmsg" id="dlgMsg" role="status"></div>
+        <div class="dlg-act"><button type="button" class="bplain" id="dlgNo">Batal</button>
+          <button type="button" class="${danger ? 'bdanger solid' : 'bnavy'}" id="dlgOk">${esc(confirm)}</button></div>`;
+      $('dlg').hidden = false;
+      const close = () => { $('dlg').hidden = true; };
+      $('dlgNo').onclick = close;
+      const go = async () => {
+        const ok = $('dlgOk'), msg = $('dlgMsg');
+        ok.disabled = true; msg.className = 'dmsg'; msg.textContent = 'Sila tunggu…';
+        try { const done = await onOk($('dlgIn')?.value.trim() || '', msg); if (done !== false) close(); }
+        catch (err) { msg.className = 'dmsg err'; msg.textContent = err.message; }
+        finally { ok.disabled = false; }
+      };
+      $('dlgOk').onclick = go;
+      $('dlgIn')?.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+      setTimeout(() => ($('dlgIn') || $('dlgOk')).focus(), 30);
+    }
+
+    // Penghantar: minta link edit melalui e-mel
+    function askEmail(r, what) {
+      let saved = ''; try { saved = localStorage.getItem('kmb-lap-email') || ''; } catch (e) {}
+      dialog({
+        title: what === 'padam' ? 'Padam laporan' : 'Edit laporan',
+        text: `Masukkan e-mel yang digunakan semasa menghantar laporan <b>${esc(progName(r.nama))}</b>. Link ${what === 'padam' ? 'untuk mengedit atau memadam' : 'edit'} laporan akan dihantar ke e-mel tersebut.`,
+        input: { type: 'email', placeholder: 'nama@mara.gov.my', auto: 'email', value: saved },
+        confirm: 'Hantar link',
+        onOk: async (email, msg) => {
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Isi alamat e-mel yang sah.');
+          if (DEMO) { msg.className = 'dmsg ok'; msg.textContent = 'Mod demo: link tidak dihantar.'; return false; }
+          const j = await api({ action: 'requestEdit', row: r.row, email });
+          msg.className = 'dmsg ok';
+          msg.textContent = `Link telah dihantar ke ${j.masked}. Semak e-mel (termasuk folder Spam).`;
+          $('dlgOk').hidden = true; $('dlgNo').textContent = 'Tutup';
+          return false;
+        }
+      });
+    }
+
+    function confirmDelete(auth, nama, after) {
+      dialog({
+        title: 'Padam laporan ini?',
+        text: `<b>${esc(progName(nama))}</b> akan dibuang dari paparan app. Rekod masih disimpan dalam Google Sheet dan boleh dipulihkan oleh admin.`,
+        confirm: 'Padam', danger: true,
+        onOk: async () => {
+          if (DEMO) throw new Error('Mod demo: laporan tidak dipadam.');
+          const j = await api(Object.assign({ action: 'delete' }, auth));
+          all = j.data || all; after?.(); render(); toast('Laporan dipadam');
+        }
+      });
+    }
+
+    function adminLogin() {
+      dialog({
+        title: 'Log masuk admin Unit KoQ',
+        text: 'Masukkan PIN admin untuk mengedit atau memadam mana-mana laporan.',
+        input: { type: 'password', placeholder: 'PIN admin' },
+        confirm: 'Log masuk',
+        onOk: async pin => {
+          if (!pin) throw new Error('Isi PIN admin.');
+          if (!DEMO) await api({ action: 'adminCheck', pin });
+          adminPin = pin; try { sessionStorage.setItem('kmb-lap-pin', pin); } catch (e) {}
+          showAdmin(); toast('Mod admin aktif');
+        }
+      });
+    }
+    function adminLogout() { adminPin = ''; try { sessionStorage.removeItem('kmb-lap-pin'); } catch (e) {} showAdmin(); toast('Keluar dari mod admin'); }
+
+    // Buka borang dalam mod edit dan isi dengan data sedia ada
+    async function openEdit(auth) {
+      editCtx = { auth };
+      lastFocus = document.activeElement;
+      $('fov').hidden = false; document.body.style.overflow = 'hidden'; $('fov').scrollTop = 0;
+      $('fTitle').textContent = 'Edit laporan aktiviti';
+      $('fSubmit').textContent = 'Simpan perubahan';
+      $('fDelete').hidden = false;
+      $('fMsg').textContent = ''; $('fMsg').className = 'msg';
+      $('fBody').dataset.ready = '';
+      $('fBody').innerHTML = '<div class="state"><div class="spin"></div>Sedang memuatkan laporan…</div>';
+      try {
+        const [sc, rec] = await Promise.all([getSchema(), DEMO ? demoRecord(auth) : api(Object.assign({ action: 'getRecord' }, auth))]);
+        buildForm(sc);
+        prefill(rec);
+        $('fBody').dataset.ready = 'edit';
+      } catch (err) {
+        $('fBody').innerHTML = `<div class="state"><strong>Laporan tidak dapat dibuka</strong>${esc(err.message)}</div>`;
+        $('fDelete').hidden = true;
+      }
+    }
+    function resetFormMode() {
+      editCtx = null;
+      $('fTitle').textContent = 'Borang laporan aktiviti pelajar';
+      $('fSubmit').textContent = 'Hantar laporan';
+      $('fDelete').hidden = true;
+      if ($('fBody').dataset.ready === 'edit') $('fBody').dataset.ready = '';
+      if (new URLSearchParams(location.search).has('edit')) history.replaceState(null, '', location.pathname);
+    }
+
+    function prefill(rec) {
+      const A = rec.answers || {}, F = rec.files || {};
+      $('fBody').querySelectorAll('.q[data-key]').forEach(q => {
+        const key = q.dataset.key, type = q.dataset.type, v = A[key];
+        if (type === 'email') {
+          const inp = q.querySelector('input'); inp.value = rec.email || ''; inp.readOnly = true;
+          q.dataset.req = ''; q.querySelector('label').textContent = 'Dihantar oleh'; return;
+        }
+        if (type === 'photos') return;
+        if (type === 'awards') {
+          const rest = [];
+          awards(v).forEach(a => {
+            const box = [...q.querySelectorAll('.aw')].find(x => tidy(x.querySelector('input[type=checkbox]').value).toLowerCase() === a.name.toLowerCase());
+            if (box) { box.querySelector('input[type=checkbox]').checked = true; box.querySelector('.step input').value = a.n; }
+            else rest.push(a);
+          });
+          if (rest.length) {
+            q.querySelector('.aw-other input[type=text]').value = rest.map(a => a.name).join(', ');
+            q.querySelector('.aw-other .step input').value = rest.length === 1 ? rest[0].n : 1;
+          }
+          q.dispatchEvent(new Event('change')); return;
+        }
+        if (type === 'choice' || type === 'checkbox') {
+          const vals = type === 'checkbox' ? String(v || '').split(/\s*,\s*/).filter(Boolean) : (v ? [v] : []);
+          vals.forEach(x => {
+            const inp = [...q.querySelectorAll('.opts input')].find(i => tidy(i.value).toLowerCase() === tidy(x).toLowerCase());
+            if (inp) inp.checked = true;
+            else { const o = q.querySelector('input[value="__other"]'); const t = q.querySelector('.other-in');
+              if (o && t) { o.checked = true; t.hidden = false; t.value = x; } }
+          });
+          return;
+        }
+        if (type === 'file') {
+          const ids = F[key] || [];
+          if (q.dataset.names && v) {
+            const ta = q.querySelector('textarea');
+            ta.value = String(v).split('\n').map(l => l.replace(/^\s*\d+[.)]\s*/, '')).join('\n');
+            ta.dispatchEvent(new Event('input'));
+          } else if (ids.length) {
+            if (q.dataset.names) q.querySelector('.seg [data-mode="file"]').click();
+            otherFiles[key] = { id: ids[0], name: 'Fail sedia ada' };
+            const lbl = q.querySelector('[id$="_n"]');
+            if (lbl) lbl.innerHTML = `Fail sedia ada (<a href="${driveLink(ids[0])}" target="_blank" rel="noopener">buka</a>). Pilih fail lain untuk menggantikannya.`;
+          }
+          return;
+        }
+        const el = q.querySelector('input, textarea');
+        if (el && v != null) { el.value = v; if (/^bilangan peserta/i.test(key)) el.dataset.auto = ''; }
+      });
+      const imgTitles = (schema.items || []).filter(i => i.type === 'file' && i.image).map(i => i.title);
+      photos = imgTitles.flatMap(t => F[t] || []).map(id => ({ id, url: thumb(id, 400) }));
+      drawThumbs(); progress();
+    }
+
+    function demoRecord(auth) {
+      const r = all.find(x => x.row === auth.row) || all[0];
+      return Promise.resolve({ email: 'contoh@mara.gov.my', files: {}, answers: {
+        'Nama Program / Aktiviti': r.nama, 'Kategori Program / Aktiviti': r.kategori, 'Tarikh mula': r.isoDate, 'Tarikh tamat': r.isoEnd,
+        'Penganjur': r.penganjur, 'Peringkat Penyertaan': r.peringkat, 'Pencapaian': r.pencapaian } });
     }
 
     /* ---------- Peristiwa ---------- */
@@ -1247,10 +1464,14 @@
         D('2026-01-24', '2026-01-24', 'Saringan Contoh Olimpiad', 'AKADEMIK', 'Kebangsaan', 'Tempat Ketiga', 0),
         D('2025-10-16', '2025-10-19', 'Kejohanan Contoh Sukan', 'SUKAN / BUDAYA / KOKURIKULUM', 'Kebangsaan', 'Tempat Ke 6-10', 2),
         D('2025-04-15', '2025-04-15', 'Hari Terbuka Contoh', 'KEUSAHAWANAN', 'KMB (kolej / dalaman)', 'Penganjuran', 3)
-      ];
+      ].map((x, k) => Object.assign(x, { row: k + 2 }));
     }
 
-    load();
+    showAdmin();
+    load().then(() => {
+      const tok = new URLSearchParams(location.search).get('edit');
+      if (tok) openEdit({ token: tok });
+    });
   }
   </script>
 </body>
