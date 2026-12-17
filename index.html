@@ -98,7 +98,7 @@
   <!-- ===== Penapis ringkas ===== -->
   <style>
     .demo { background: #fbf1d6; color: #6d4f07; border: 1px solid #e9d39a; border-radius: 10px; padding: 10px 16px; margin-top: 18px; font-size: 14px; }
-    .tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 22px 0 6px; }
+    .tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 14px 0 6px; }
     .search { position: relative; flex: 1 1 260px; max-width: 360px; }
     .search svg { position: absolute; left: 14px; top: 50%; translate: 0 -50%; width: 18px; height: 18px; color: var(--muted); }
     .search input { width: 100%; height: 44px; border: 1px solid var(--line); background: var(--paper);
@@ -126,6 +126,82 @@
   <main class="wrap">
     <div class="demo" id="demoBar" hidden><b>Mod demo:</b> data di bawah ialah contoh, bukan data sebenar dari Google Sheet.</div>
 
+
+    <!-- ===== Dashboard ===== -->
+    <style>
+      .dash { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; margin: 24px 0 8px; }
+      .tile { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; }
+      .tile h2 { margin: 0; font: 700 18px/1.25 var(--serif); color: var(--navy); }
+      .tile .sub { margin: 2px 0 16px; font-size: 13px; color: var(--muted); }
+      .t-month { grid-column: span 4; } .t-pen { grid-column: span 2; }
+      .t-per, .t-kat { grid-column: span 3; }
+      @media (max-width: 900px) { .t-month, .t-pen, .t-per, .t-kat { grid-column: 1 / -1; } }
+
+      /* Lajur bulanan */
+      .cols { display: flex; align-items: flex-end; gap: 6px; height: 190px; padding-top: 22px; border-bottom: 1px solid var(--line); }
+      .col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; cursor: default; }
+      .col .bar { width: 100%; max-width: 38px; background: var(--navy-2); border-radius: 4px 4px 0 0; min-height: 0; transition: background .15s; }
+      .col:hover .bar { background: var(--navy-3); }
+      .col .val { font-size: 12.5px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+      .col.zero .val { display: none; }
+      .col.peak .bar { background: var(--amber); }
+      .xlab { display: flex; gap: 6px; margin-top: 6px; }
+      .xlab span { flex: 1; text-align: center; font-size: 12px; color: var(--muted); }
+
+      /* Pencapaian: satu bar bertindan + senarai */
+      .stack { display: flex; gap: 2px; height: 22px; border-radius: 6px; overflow: hidden; margin-bottom: 14px; }
+      .stack i { display: block; height: 100%; }
+      .legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+      .legend li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; font-size: 14px; }
+      .legend .sw { width: 12px; height: 12px; border-radius: 3px; }
+      .legend b { font-weight: 600; color: var(--navy); }
+      .legend small { color: var(--muted); width: 3.2em; text-align: right; }
+
+      /* Bar mendatar (boleh ditekan untuk menapis) */
+      .hbars { display: grid; gap: 4px; }
+      .hb { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; text-align: left; background: none; border: 0;
+        padding: 7px 8px; margin: 0 -8px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+      .hb:hover { background: #f4eee1; }
+      .hb .lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .hb .v { font-weight: 600; color: var(--navy); }
+      .hb .track { grid-column: 1 / -1; height: 10px; background: #efe9dc; border-radius: 99px; overflow: hidden; }
+      .hb .fill { height: 100%; border-radius: 99px; }
+      .hb[aria-pressed="true"] { background: #eaf0f7; }
+      .hb[aria-pressed="true"] .lbl { font-weight: 600; }
+      .hint { font-size: 12.5px; color: var(--muted); margin: 10px 0 0; }
+
+      .tip { position: fixed; z-index: 40; pointer-events: none; background: var(--navy); color: #fff; font-size: 13px;
+        padding: 6px 10px; border-radius: 8px; white-space: nowrap; box-shadow: 0 6px 16px rgba(0,0,0,.2); }
+      .list-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 34px; }
+      .list-head h2 { font: 700 24px/1.2 var(--serif); color: var(--navy); margin: 0; }
+    </style>
+    <section class="dash" id="dash" aria-label="Dashboard">
+      <div class="tile t-month">
+        <h2 id="mTitle">Aktiviti mengikut bulan</h2>
+        <p class="sub" id="mSub"></p>
+        <div class="cols" id="cols"></div>
+        <div class="xlab" id="xlab"></div>
+      </div>
+      <div class="tile t-pen">
+        <h2>Pencapaian</h2>
+        <p class="sub" id="penSub"></p>
+        <div class="stack" id="stack"></div>
+        <ul class="legend" id="legend"></ul>
+      </div>
+      <div class="tile t-per">
+        <h2>Peringkat penyertaan</h2>
+        <p class="sub">Tekan untuk tapis senarai</p>
+        <div class="hbars" id="bPer"></div>
+      </div>
+      <div class="tile t-kat">
+        <h2>Kategori aktiviti</h2>
+        <p class="sub">Tekan untuk tapis senarai</p>
+        <div class="hbars" id="bKat"></div>
+      </div>
+    </section>
+    <div class="tip" id="tip" hidden></div>
+
+    <div class="list-head"><h2 id="listTitle">Senarai aktiviti</h2></div>
     <div class="tools">
       <label class="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -177,27 +253,6 @@
       <div class="state"><div class="spin"></div>Sedang memuatkan aktiviti…</div>
     </section>
 
-    <!-- ===== Ringkasan ===== -->
-    <style>
-      .sum { margin: 44px 0 10px; }
-      .sum h2 { font: 700 24px/1.2 var(--serif); color: var(--navy); margin: 0 0 16px; }
-      .sum-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; }
-      .box { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
-      .box h3 { margin: 0 0 12px; font: 700 16px var(--serif); color: var(--navy); }
-      .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; margin-bottom: 10px; font-size: 14px; }
-      .bar .lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .bar .v { font-weight: 600; color: var(--navy); }
-      .bar .track { grid-column: 1 / -1; height: 8px; background: #efe9dc; border-radius: 99px; overflow: hidden; }
-      .bar .fill { height: 100%; border-radius: 99px; }
-    </style>
-    <section class="sum" id="sum" hidden>
-      <h2 id="sumTitle">Ringkasan</h2>
-      <div class="sum-grid">
-        <div class="box"><h3>Mengikut kategori</h3><div id="bKat"></div></div>
-        <div class="box"><h3>Mengikut peringkat</h3><div id="bPer"></div></div>
-        <div class="box"><h3>Mengikut pencapaian</h3><div id="bPen"></div></div>
-      </div>
-    </section>
   </main>
 
   <!-- ===== Footer ===== -->
@@ -367,9 +422,10 @@
       fillSelect('fPencapaian', base, 'pencapaian', 'Pencapaian', 'pen');
 
       const rows = filtered();
-      figs(rows);
+      figs(base);
       cards(rows);
-      summary(rows);
+      dashboard(base);
+      $('listTitle').textContent = st.year ? `Senarai aktiviti ${st.year}` : 'Senarai aktiviti';
       const active = st.cat || st.per || st.pen || st.q;
       $('btnClear').hidden = !active;
       $('count').textContent = active ? `${rows.length} daripada ${base.length} aktiviti` : '';
@@ -437,19 +493,62 @@
     }
     window.__ICON = ICON_IMG;
 
-    function summary(rows) {
-      $('sum').hidden = !rows.length;
-      $('sumTitle').textContent = st.year ? `Ringkasan ${st.year}` : 'Ringkasan semua tahun';
-      bars('bKat', count(rows, 'kategori'), 'var(--navy-2)', true);
-      bars('bPer', count(rows, 'peringkat'), 'var(--amber)');
-      bars('bPen', count(rows, 'pencapaian'), 'var(--terracotta)');
+    /* ---------- Dashboard ---------- */
+    const PEN_GROUPS = [
+      ['Tempat pertama / johan', '#d4a72c', t => /pertama|johan|juara|emas/i.test(t) && !/naib/i.test(t)],
+      ['Tempat kedua / naib johan', '#8e99a6', t => /kedua|naib|perak/i.test(t)],
+      ['Tempat ketiga', '#a8602e', t => /ketiga|gangsa/i.test(t)],
+      ['Kedudukan lain', '#6f8fb3', t => /tempat|keempat|kelima/i.test(t)],
+      ['Penganjuran', '#2d4c73', t => /penganjur/i.test(t)],
+      ['Penyertaan', '#cfc4ad', t => /penyertaan|peserta/i.test(t)],
+      ['Tiada maklumat', '#e4dccb', () => true]
+    ];
+    const LEVEL_ORDER = ['antarabangsa', 'kebangsaan', 'zon', 'negeri', 'daerah', 'kmb'];
+    const levelRank = s => { const t = (s || '').toLowerCase(); const i = LEVEL_ORDER.findIndex(k => t.includes(k)); return i < 0 ? 99 : i; };
+
+    function dashboard(rows) {
+      // Bulan (atau tahun jika "Semua tahun")
+      let buckets, labels, unit;
+      if (st.year) {
+        buckets = Array(12).fill(0);
+        rows.forEach(r => { const m = +(r.isoDate || '').slice(5, 7); if (m) buckets[m - 1]++; });
+        labels = BULAN; unit = m => `${m} ${st.year}`;
+        $('mTitle').textContent = 'Aktiviti mengikut bulan';
+        $('mSub').textContent = `Tarikh mula aktiviti, ${st.year}`;
+      } else {
+        const ys = years().slice().reverse();
+        buckets = ys.map(y => rows.filter(r => yearOf(r) === y).length);
+        labels = ys; unit = y => y;
+        $('mTitle').textContent = 'Aktiviti mengikut tahun';
+        $('mSub').textContent = `${ys[0] || ''}–${ys[ys.length - 1] || ''}`;
+      }
+      const max = Math.max(1, ...buckets);
+      $('cols').innerHTML = buckets.map((n, i) => `<div class="col ${n ? '' : 'zero'} ${n === max && n ? 'peak' : ''}" data-tip="${esc(unit(labels[i]))}: ${n} aktiviti">
+          <span class="val">${n}</span><div class="bar" style="height:${(n / max * 100).toFixed(1)}%"></div></div>`).join('');
+      $('xlab').innerHTML = labels.map(l => `<span>${esc(l)}</span>`).join('');
+
+      // Pencapaian
+      const counts = PEN_GROUPS.map(() => 0);
+      rows.forEach(r => { const t = r.pencapaian || ''; const i = t ? PEN_GROUPS.findIndex(g => g[2](t)) : PEN_GROUPS.length - 1; counts[i]++; });
+      const tot = rows.length || 1;
+      const wins = counts[0] + counts[1] + counts[2];
+      $('penSub').textContent = rows.length ? `${wins} daripada ${rows.length} aktiviti di tempat 1–3` : 'Tiada aktiviti';
+      $('stack').innerHTML = PEN_GROUPS.map((g, i) => counts[i]
+        ? `<i style="flex:${counts[i]};background:${g[1]}" data-tip="${esc(g[0])}: ${counts[i]}"></i>` : '').join('');
+      $('legend').innerHTML = PEN_GROUPS.map((g, i) => counts[i]
+        ? `<li><span class="sw" style="background:${g[1]}"></span><span>${esc(g[0])}</span><b>${counts[i]}</b><small>${Math.round(counts[i] / tot * 100)}%</small></li>` : '').join('');
+
+      // Peringkat (ikut hierarki) dan kategori (ikut bilangan)
+      const per = count(rows, 'peringkat').sort((a, b) => levelRank(a[0]) - levelRank(b[0]));
+      hbars('bPer', per, '#c98a2b', 'per', false);
+      hbars('bKat', count(rows, 'kategori'), '#1f3a5c', 'cat', true);
     }
-    function bars(id, entries, color, cap) {
+    function hbars(id, entries, color, key, cap) {
       const max = Math.max(1, ...entries.map(e => e[1]));
-      $(id).innerHTML = entries.map(([k, n]) => `<div class="bar">
+      $(id).innerHTML = entries.length ? entries.map(([k, n]) => `<button class="hb" data-k="${key}" data-v="${esc(k === 'Tiada maklumat' ? '' : k)}" aria-pressed="${st[key] === k}">
           <span class="lbl" title="${esc(tidy(k))}">${esc(cap ? title(k) : tidy(k))}</span><span class="v">${n}</span>
-          <div class="track"><div class="fill" style="width:${(n / max * 100).toFixed(1)}%;background:${color}"></div></div>
-        </div>`).join('');
+          <span class="track"><span class="fill" style="display:block;width:${(n / max * 100).toFixed(1)}%;background:${color}"></span></span>
+        </button>`).join('') : '<p class="hint">Tiada data.</p>';
     }
 
     /* ---------- Panel butiran ---------- */
@@ -542,6 +641,19 @@
     $('grid').addEventListener('click', e => {
       const c = e.target.closest('.card'); if (c) openDetail(+c.dataset.i);
     });
+    $('dash').addEventListener('click', e => {
+      const b = e.target.closest('.hb'); if (!b || !b.dataset.v) return;
+      const k = b.dataset.k; st[k] = st[k] === b.dataset.v ? '' : b.dataset.v; render();
+    });
+    const tip = $('tip');
+    $('dash').addEventListener('pointermove', e => {
+      const t = e.target.closest('[data-tip]');
+      if (!t) { tip.hidden = true; return; }
+      tip.textContent = t.dataset.tip; tip.hidden = false;
+      const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8);
+      tip.style.left = x + 'px'; tip.style.top = (e.clientY - 40) + 'px';
+    });
+    $('dash').addEventListener('pointerleave', () => { tip.hidden = true; });
     $('ov').addEventListener('click', e => { if (e.target.id === 'ov') closeDetail(); });
     document.addEventListener('keydown', e => {
       if ($('ov').hidden) return;
